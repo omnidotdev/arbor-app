@@ -1,3 +1,4 @@
+import { Button } from "@omnidotdev/thornberry/button";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
@@ -24,7 +25,6 @@ import {
   ReadmeDisplay,
   RepositoryBlastRadiusPanel,
 } from "@/components/repository";
-import { Button } from "@/components/ui/button";
 import { API_BASE_URL, GIT_BASE_URL } from "@/lib/config/env.config";
 import { getCurrentAuthHeaders } from "@/lib/graphql/graphqlClientFactory";
 import repositoryBySlugOptions from "@/lib/options/repositoryBySlug.options";

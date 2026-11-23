@@ -1,7 +1,6 @@
+import { Button } from "@omnidotdev/thornberry/button";
 import { ConfirmDialog } from "@omnidotdev/thornberry/confirm-dialog";
 import { useState } from "react";
-
-import { Button } from "@/components/ui/button";
 
 /** The grant fields the list shows */
 export interface ConnectedProductGrant {

@@ -1,4 +1,13 @@
 import { workspacesUrl } from "@omnidotdev/providers/react";
+import { Button } from "@omnidotdev/thornberry/button";
+import {
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardRoot,
+  CardTitle,
+} from "@omnidotdev/thornberry/card";
 import {
   WorkspaceMenu,
   toWorkspaceOption,
@@ -10,15 +19,6 @@ import {
 } from "@tanstack/react-router";
 import { CheckIcon, ChevronDownIcon, PlusIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import signIn from "@/lib/auth/signIn";
 import useHubLoginHint from "@/lib/auth/useHubLoginHint";
 import { upgradePlanUrl } from "@/lib/billing/hubLinks";
@@ -196,7 +196,7 @@ export const PriceCard = ({
   };
 
   return (
-    <Card
+    <CardRoot
       className={cn(
         "relative flex flex-1 flex-col border-2",
         isTeamTier && "border-primary bg-primary/5 shadow-lg shadow-primary/20",
@@ -269,7 +269,7 @@ export const PriceCard = ({
             }
           >
             <Button
-              variant={isTeamTier ? "default" : "outline"}
+              variant={isTeamTier ? "solid" : "outline"}
               size="lg"
               className="w-full font-semibold"
             >
@@ -279,7 +279,7 @@ export const PriceCard = ({
           </WorkspaceMenu>
         ) : noWorkspacePlanUrl ? (
           <Button
-            variant={isTeamTier ? "default" : "outline"}
+            variant={isTeamTier ? "solid" : "outline"}
             size="lg"
             className="w-full font-semibold"
             asChild
@@ -288,7 +288,7 @@ export const PriceCard = ({
           </Button>
         ) : (
           <Button
-            variant={isTeamTier ? "default" : "outline"}
+            variant={isTeamTier ? "solid" : "outline"}
             size="lg"
             className="w-full font-semibold"
             onClick={handleClick}
@@ -297,6 +297,6 @@ export const PriceCard = ({
           </Button>
         )}
       </CardFooter>
-    </Card>
+    </CardRoot>
   );
 };

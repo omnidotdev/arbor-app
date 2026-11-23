@@ -1,3 +1,4 @@
+import { Button } from "@omnidotdev/thornberry/button";
 import { ConfirmDialog } from "@omnidotdev/thornberry/confirm-dialog";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
@@ -19,7 +20,6 @@ import {
   AddRepositoryToProjectDialog,
   ProjectVersionDriftPanel,
 } from "@/components/project";
-import { Button } from "@/components/ui/button";
 import {
   useAddProjectRepositoryMutation,
   useOrganizationsQuery,
