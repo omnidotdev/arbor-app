@@ -21,9 +21,12 @@ const eventsProvider = {
 };
 
 export const Route = createFileRoute("/_app")({
-  beforeLoad: async ({ context: { session, queryClient } }) => {
-    // redirect unauthenticated users to the landing page
-    if (!session?.user) throw redirect({ to: "/" });
+  beforeLoad: async ({ context: { session, queryClient }, location }) => {
+    // send unauthenticated users to sign in, keeping the page they asked for
+    // (an email link, say) to return to afterwards
+    if (!session?.user) {
+      throw redirect({ to: "/signin", search: { redirect: location.href } });
+    }
 
     // if session exists but `rowId` is missing, the user may exist in the identity provider but not in the database (stale cookie or incomplete signup), so sign out to clear the stale session
     if (!session.user.rowId) {
