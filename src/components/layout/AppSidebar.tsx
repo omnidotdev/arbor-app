@@ -95,8 +95,9 @@ const AppSidebar = ({ user, ...rest }: Props) => {
     <Sidebar collapsible="icon" side={isMobile ? "right" : "left"} {...rest}>
       <SidebarHeader className="gap-2">
         <div className="flex items-center gap-2 px-1 py-1">
+          {/* Mark defaults to the synced catalog logo at /brand/mark.svg (`bun brand:sync`) */}
           <LogoLockup
-            logo={<img src="/logo.png" alt="" className="size-5 shrink-0" />}
+            logoClassName="size-5"
             name={app.name}
             nameClassName="font-bold tracking-tight group-data-[collapsible=icon]:hidden"
           />

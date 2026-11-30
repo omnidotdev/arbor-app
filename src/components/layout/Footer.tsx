@@ -1,5 +1,4 @@
 import { AppFooter } from "@omnidotdev/thornberry/app-footer";
-import { TreePine } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import app from "@/lib/config/app.config";
@@ -54,7 +53,9 @@ const ThreadsIcon = (props: SVGProps<SVGSVGElement>) => (
 export function Footer() {
   return (
     <AppFooter
-      appLogo={<TreePine className="size-4" />}
+      appLogo={
+        <img src="/brand/mark.svg" alt="" aria-hidden className="size-4" />
+      }
       appSymbol={app.icon}
       docsUrl={app.links.docs}
       orgUrl={app.organization.url}
