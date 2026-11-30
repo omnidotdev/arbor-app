@@ -48,7 +48,7 @@ describe("getTierFromEntitlements", () => {
     expect(
       getTierFromEntitlements(
         response([
-          entitlement({ featureKey: "max_projects", value: "10" }),
+          entitlement({ featureKey: "max_projects", value: 10 }),
           entitlement({ value: '"pro"' }),
         ]),
       ),
@@ -69,7 +69,28 @@ describe("getTierFromEntitlements", () => {
     expect(getTierFromEntitlements(response([]))).toBeNull();
   });
 
+  it("reads an unquoted string tier, as Aether sends it", () => {
+    expect(
+      getTierFromEntitlements(response([entitlement({ value: "pro" })])),
+    ).toBe("Pro");
+  });
+
+  it("returns null for a numeric or boolean tier value", () => {
+    expect(
+      getTierFromEntitlements(response([entitlement({ value: 1 })])),
+    ).toBeNull();
+    expect(
+      getTierFromEntitlements(response([entitlement({ value: true })])),
+    ).toBeNull();
+  });
+
   it("returns null when the tier value is empty", () => {
+    expect(
+      getTierFromEntitlements(response([entitlement({ value: "" })])),
+    ).toBeNull();
+    expect(
+      getTierFromEntitlements(response([entitlement({ value: '""' })])),
+    ).toBeNull();
     expect(
       getTierFromEntitlements(response([entitlement({ value: null })])),
     ).toBeNull();
