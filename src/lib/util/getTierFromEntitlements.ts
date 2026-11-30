@@ -6,8 +6,9 @@ import type { EntitlementsResponse } from "@/lib/providers/billing";
  * Resolve an org's plan tier from its billing entitlements.
  *
  * The tier lives in the entitlement whose featureKey is "tier"; its value is a
- * JSONB-quoted string (e.g. `"pro"`), so the surrounding quotes are stripped.
- * Returns null when no tier entitlement is present.
+ * string, possibly JSONB-quoted (e.g. `"pro"`), so any surrounding quotes are
+ * stripped. Returns null when no tier entitlement is present or its value is
+ * not a non-empty string.
  */
 const getTierFromEntitlements = (
   entitlements: EntitlementsResponse | null | undefined,
@@ -15,9 +16,10 @@ const getTierFromEntitlements = (
   const raw = entitlements?.entitlements?.find(
     (entitlement) => entitlement.featureKey === "tier",
   )?.value;
-  if (!raw) return null;
-  const stripped = String(raw).replace(/^"|"$/g, "");
-  return capitalizeFirstLetter(stripped);
+  // The tier is the one entitlement Aether sends as a string
+  if (typeof raw !== "string") return null;
+  const stripped = raw.replace(/^"|"$/g, "");
+  return stripped ? capitalizeFirstLetter(stripped) : null;
 };
 
 export default getTierFromEntitlements;
