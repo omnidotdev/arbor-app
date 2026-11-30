@@ -10,7 +10,6 @@ import {
   LogOut,
   Menu,
   MessageSquare,
-  TreePine,
   UserCircle,
   X,
 } from "lucide-react";
@@ -97,8 +96,9 @@ export function Header() {
       <div className="container mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:px-6">
         <div className="flex min-w-0 items-center">
           <Link to="/" className="mr-6 flex shrink-0 items-center space-x-2">
+            {/* Mark defaults to the synced catalog logo at /brand/mark.svg (`bun brand:sync`) */}
             <LogoLockup
-              logo={<TreePine className="h-6 w-6" />}
+              logoClassName="size-6"
               name="Arbor"
               nameClassName="font-bold"
             />
