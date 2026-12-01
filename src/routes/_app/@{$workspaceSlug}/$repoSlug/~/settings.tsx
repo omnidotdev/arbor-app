@@ -93,10 +93,11 @@ function RepositorySettingsPage() {
   });
   const branches = branchesQuery.data ?? [];
 
-  // Local form state, prefilled from the repository row once it loads
-  const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
-  const [description, setDescription] = useState("");
+  // Local form state, prefilled from the repository row (already loaded by the
+  // route on a first visit, so the form never renders blank first)
+  const [name, setName] = useState(repository?.name ?? "");
+  const [slug, setSlug] = useState(repository?.slug ?? "");
+  const [description, setDescription] = useState(repository?.description ?? "");
   const [renameError, setRenameError] = useState<string | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -646,7 +647,11 @@ function RepositorySettingsPage() {
               </p>
             </div>
 
-            {rules.length > 0 ? (
+            {rulesQuery.isLoading ? (
+              <p className="text-muted-foreground text-sm">
+                Loading protection rules...
+              </p>
+            ) : rules.length > 0 ? (
               <ul className="divide-y rounded-md border">
                 {rules.map((rule) => (
                   <li

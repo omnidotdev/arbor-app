@@ -202,7 +202,8 @@ function CommitsPage() {
         commits={commitsQuery.data ?? []}
         owner={owner}
         repo={repo}
-        isLoading={commitsQuery.isLoading}
+        // The commits wait on the branches, so they are loading until both are
+        isLoading={commitsQuery.isLoading || branchesQuery.isLoading}
         hasMore={hasMore}
         onLoadMore={handleLoadMore}
       />

@@ -85,7 +85,7 @@ function WorkspaceDetailPage() {
   // The workspace's repositories, resolved by org slug and server-scoped to what
   // the caller may see (the repositories connection is read-authorized). Listed
   // in the path-based workspace URL itself rather than a filtered global page.
-  const { data: reposData } = useQuery({
+  const { data: reposData, isLoading: reposLoading } = useQuery({
     queryKey: useWorkspaceRepositoriesQuery.getKey({ workspaceSlug }),
     queryFn: useWorkspaceRepositoriesQuery.fetcher({ workspaceSlug }),
   });
@@ -134,7 +134,11 @@ function WorkspaceDetailPage() {
           )}
         </div>
 
-        {repositories.length === 0 ? (
+        {reposLoading ? (
+          <div className="rounded-lg border bg-card p-6 text-center text-muted-foreground text-sm">
+            Loading repositories...
+          </div>
+        ) : repositories.length === 0 ? (
           <div className="rounded-lg border bg-card p-6 text-center text-muted-foreground text-sm">
             No repositories in this workspace yet.
           </div>

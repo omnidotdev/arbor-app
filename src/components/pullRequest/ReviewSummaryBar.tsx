@@ -11,6 +11,8 @@ import type { PullRequestReview, ReviewState } from "./reviewTypes";
 
 interface ReviewSummaryBarProps {
   reviews: PullRequestReview[];
+  /** Whether the reviews are still loading */
+  isLoading?: boolean;
   onSubmit: (input: {
     state: ReviewState;
     body: string | null;
@@ -44,6 +46,7 @@ const normalizeReviewState = (state: string): ReviewState =>
  */
 export function ReviewSummaryBar({
   reviews,
+  isLoading = false,
   onSubmit,
   isSubmitting,
   canReview,
@@ -69,7 +72,11 @@ export function ReviewSummaryBar({
         <h2 className="font-semibold text-lg">Reviews</h2>
       </div>
 
-      {reviews.length === 0 ? (
+      {isLoading ? (
+        <p className="px-4 py-3 text-muted-foreground text-sm">
+          Loading reviews...
+        </p>
+      ) : reviews.length === 0 ? (
         <p className="px-4 py-3 text-muted-foreground text-sm">
           No reviews yet.
         </p>

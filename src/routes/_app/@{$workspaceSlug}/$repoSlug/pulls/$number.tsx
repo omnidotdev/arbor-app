@@ -319,6 +319,7 @@ function PullRequestDetailPage() {
 
           <ReviewSummaryBar
             reviews={reviews}
+            isLoading={isLoading}
             onSubmit={submitReview}
             isSubmitting={isSubmittingReview}
             canReview={Boolean(currentUserId)}
