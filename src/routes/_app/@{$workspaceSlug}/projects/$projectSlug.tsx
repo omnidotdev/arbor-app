@@ -1,3 +1,4 @@
+import { ConfirmDialog } from "@omnidotdev/thornberry/confirm-dialog";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
@@ -68,6 +69,12 @@ function ProjectDetailPage() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   const [removeError, setRemoveError] = useState<string | null>(null);
+  // The membership awaiting removal confirmation; nothing is removed until
+  // confirmed
+  const [repoToRemove, setRepoToRemove] = useState<{
+    membershipRowId: string;
+    name: string;
+  } | null>(null);
 
   const userId = session?.user?.rowId ?? undefined;
 
@@ -125,6 +132,7 @@ function ProjectDetailPage() {
     onSuccess: () => {
       invalidateProject();
       setRemoveError(null);
+      setRepoToRemove(null);
     },
     onError: () => setRemoveError("Could not remove that repository."),
   });
@@ -299,11 +307,6 @@ function ProjectDetailPage() {
               </Button>
             )}
           </div>
-          {removeError && (
-            <p className="mb-3 rounded-md border border-destructive/50 bg-destructive/10 px-3 py-2 text-destructive text-sm">
-              {removeError}
-            </p>
-          )}
           {memberRepos.length === 0 ? (
             <div className="rounded-lg border bg-card p-6 text-center text-muted-foreground text-sm">
               No repositories have been added to this project yet.
@@ -353,7 +356,10 @@ function ProjectDetailPage() {
                           disabled={removeMutation.isPending}
                           onClick={() => {
                             setRemoveError(null);
-                            removeMutation.mutate(member.rowId);
+                            setRepoToRemove({
+                              membershipRowId: member.rowId,
+                              name: `${repoOwner}/${repo.name}`,
+                            });
                           }}
                           aria-label={`Remove ${repo.name} from this project`}
                         >
@@ -441,6 +447,22 @@ function ProjectDetailPage() {
         repositories={availableRepositories}
         isAdding={addMutation.isPending}
         error={addError}
+      />
+
+      <ConfirmDialog
+        open={repoToRemove !== null}
+        onOpenChange={(open) => {
+          if (!open) setRepoToRemove(null);
+        }}
+        title={`Remove "${repoToRemove?.name ?? ""}" from ${project.name}?`}
+        description="The repository itself is not deleted, but it leaves this project and its graph. You would need to add it again to undo this."
+        confirmLabel="Remove from project"
+        pendingLabel="Removing..."
+        onConfirm={() => {
+          if (repoToRemove) removeMutation.mutate(repoToRemove.membershipRowId);
+        }}
+        isPending={removeMutation.isPending}
+        error={removeError}
       />
     </div>
   );

@@ -1,3 +1,4 @@
+import { ConfirmDialog } from "@omnidotdev/thornberry/confirm-dialog";
 import { NativeSelect } from "@omnidotdev/thornberry/native-select";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -98,6 +99,7 @@ function RepositorySettingsPage() {
   const [description, setDescription] = useState("");
   const [renameError, setRenameError] = useState<string | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [showTransferDialog, setShowTransferDialog] = useState(false);
   const [transferError, setTransferError] = useState<string | null>(null);
 
@@ -172,8 +174,11 @@ function RepositorySettingsPage() {
     mutationFn: (rowId: string) =>
       useDeleteRepositoryMutation.fetcher({ input: { rowId } })(),
     onSuccess: () => {
+      setShowDeleteDialog(false);
       navigate({ to: "/repositories" });
     },
+    onError: () =>
+      setDeleteError("Unable to delete repository. Please try again."),
   });
 
   const transferMutation = useMutation({
@@ -266,11 +271,23 @@ function RepositorySettingsPage() {
     onError: () => setBpError("Unable to add rule. Please try again."),
   });
 
+  // The rule awaiting removal confirmation; nothing is removed until confirmed
+  const [ruleToRemove, setRuleToRemove] = useState<{
+    rowId: string;
+    refPattern: string;
+  } | null>(null);
+  const [removeRuleError, setRemoveRuleError] = useState<string | null>(null);
+
   const deleteRuleMutation = useMutation({
     mutationKey: useDeleteBranchProtectionRuleMutation.getKey(),
     mutationFn: (rowId: string) =>
       useDeleteBranchProtectionRuleMutation.fetcher({ rowId })(),
-    onSuccess: invalidateRules,
+    onSuccess: () => {
+      invalidateRules();
+      setRuleToRemove(null);
+    },
+    onError: () =>
+      setRemoveRuleError("Unable to remove rule. Please try again."),
   });
 
   const handleAddRule = (e: React.FormEvent) => {
@@ -650,7 +667,13 @@ function RepositorySettingsPage() {
                       variant="outline"
                       size="sm"
                       disabled={deleteRuleMutation.isPending}
-                      onClick={() => deleteRuleMutation.mutate(rule.rowId)}
+                      onClick={() => {
+                        setRemoveRuleError(null);
+                        setRuleToRemove({
+                          rowId: rule.rowId,
+                          refPattern: rule.refPattern,
+                        });
+                      }}
                     >
                       Remove
                     </Button>
@@ -753,7 +776,10 @@ function RepositorySettingsPage() {
             </div>
             <Button
               variant="destructive"
-              onClick={() => setShowDeleteDialog(true)}
+              onClick={() => {
+                setDeleteError(null);
+                setShowDeleteDialog(true);
+              }}
             >
               Delete this repository
             </Button>
@@ -785,8 +811,25 @@ function RepositorySettingsPage() {
           repositoryName={repository.name}
           ownerName={owner}
           isDeleting={deleteMutation.isPending}
+          error={deleteError}
         />
       )}
+
+      <ConfirmDialog
+        open={ruleToRemove !== null}
+        onOpenChange={(open) => {
+          if (!open) setRuleToRemove(null);
+        }}
+        title={`Remove protection rule "${ruleToRemove?.refPattern ?? ""}"?`}
+        description="Branches matching this pattern will no longer require approvals or passing checks before a change lands. This cannot be undone; you would need to add the rule again."
+        confirmLabel="Remove rule"
+        pendingLabel="Removing..."
+        onConfirm={() => {
+          if (ruleToRemove) deleteRuleMutation.mutate(ruleToRemove.rowId);
+        }}
+        isPending={deleteRuleMutation.isPending}
+        error={removeRuleError}
+      />
     </div>
   );
 }
