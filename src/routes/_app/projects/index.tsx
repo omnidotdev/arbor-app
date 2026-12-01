@@ -47,6 +47,7 @@ function ProjectsPage() {
       rowId: org.rowId,
       name: org.slug ?? org.idpOrganizationId,
       slug: org.slug ?? org.idpOrganizationId,
+      avatarUrl: org.avatarUrl,
     })) ?? [];
 
   const createMutation = useMutation({

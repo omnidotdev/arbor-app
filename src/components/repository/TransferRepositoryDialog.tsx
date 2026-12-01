@@ -1,4 +1,5 @@
-import { NativeSelect } from "@omnidotdev/thornberry/native-select";
+import { WorkspaceSelect } from "@omnidotdev/thornberry/workspace-select";
+import { toWorkspaceOption } from "@omnidotdev/thornberry/workspace-switcher";
 import { ArrowRightLeft, X } from "lucide-react";
 import { useState } from "react";
 
@@ -10,6 +11,8 @@ export interface TransferTarget {
   id: string;
   name: string;
   slug: string;
+  logo?: string;
+  type?: "personal" | "team";
 }
 
 interface TransferRepositoryDialogProps {
@@ -87,19 +90,14 @@ export function TransferRepositoryDialog({
         >
           Move to
         </label>
-        <NativeSelect
+        <WorkspaceSelect
           id="transfer-target"
           className="w-full"
+          workspaces={targets.map((t) => toWorkspaceOption(t))}
           value={targetId}
-          onChange={(e) => setTargetId(e.target.value)}
+          onValueChange={setTargetId}
           disabled={isTransferring}
-        >
-          {targets.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name} (@{t.slug})
-            </option>
-          ))}
-        </NativeSelect>
+        />
 
         <ul className="mt-4 list-disc space-y-1 pl-5 text-muted-foreground text-sm">
           <li>

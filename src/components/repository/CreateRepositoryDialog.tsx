@@ -1,15 +1,13 @@
-import { NativeSelect } from "@omnidotdev/thornberry/native-select";
 import { GitBranch, Globe, Lock, X } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import OwnerSelect, {
+  PERSONAL_OWNER,
+} from "@/components/workspace/OwnerSelect";
 
-interface Organization {
-  rowId: string;
-  name: string;
-  slug: string;
-}
+import type { OwnerOrganization } from "@/components/workspace/OwnerSelect";
 
 interface CreateRepositoryDialogProps {
   isOpen: boolean;
@@ -20,7 +18,7 @@ interface CreateRepositoryDialogProps {
     visibility: "public" | "private";
     organizationId?: string;
   }) => void;
-  organizations?: Organization[];
+  organizations?: OwnerOrganization[];
   isCreating?: boolean;
 }
 
@@ -37,7 +35,7 @@ export function CreateRepositoryDialog({
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [visibility, setVisibility] = useState<"public" | "private">("public");
-  const [owner, setOwner] = useState<string>("personal");
+  const [owner, setOwner] = useState<string>(PERSONAL_OWNER);
 
   if (!isOpen) return null;
 
@@ -48,7 +46,7 @@ export function CreateRepositoryDialog({
         name: name.trim(),
         description: description.trim(),
         visibility,
-        organizationId: owner === "personal" ? undefined : owner,
+        organizationId: owner === PERSONAL_OWNER ? undefined : owner,
       });
     }
   };
@@ -57,7 +55,7 @@ export function CreateRepositoryDialog({
     setName("");
     setDescription("");
     setVisibility("public");
-    setOwner("personal");
+    setOwner(PERSONAL_OWNER);
     onClose();
   };
 
@@ -100,19 +98,12 @@ export function CreateRepositoryDialog({
                 >
                   Owner
                 </label>
-                <NativeSelect
+                <OwnerSelect
                   id="owner"
                   value={owner}
-                  onChange={(e) => setOwner(e.target.value)}
-                  className="w-full"
-                >
-                  <option value="personal">Personal account</option>
-                  {organizations.map((org) => (
-                    <option key={org.rowId} value={org.rowId}>
-                      {org.name}
-                    </option>
-                  ))}
-                </NativeSelect>
+                  onValueChange={setOwner}
+                  organizations={organizations}
+                />
               </div>
             )}
 
