@@ -1,3 +1,4 @@
+import { ConfirmDialog } from "@omnidotdev/thornberry/confirm-dialog";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
@@ -196,6 +197,9 @@ function BranchesPage() {
   const queryClient = useQueryClient();
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [deletingBranch, setDeletingBranch] = useState<string | undefined>();
+  // The branch awaiting delete confirmation; nothing is deleted until confirmed
+  const [branchToDelete, setBranchToDelete] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   // Git storage is keyed by the owning user's username, not the @workspace slug
   const gitOwner = useGitOwner(owner, repo);
@@ -249,7 +253,10 @@ function BranchesPage() {
         queryKey: ["branches-with-repo-id", gitOwner, repo],
       });
       queryClient.invalidateQueries({ queryKey: ["branches", gitOwner, repo] });
+      setBranchToDelete(null);
     },
+    onError: () =>
+      setDeleteError("Could not delete that branch. Please try again."),
     onSettled: () => {
       setDeletingBranch(undefined);
     },
@@ -260,9 +267,8 @@ function BranchesPage() {
   };
 
   const handleDelete = (name: string) => {
-    if (confirm(`Are you sure you want to delete the branch "${name}"?`)) {
-      deleteMutation.mutate(name);
-    }
+    setDeleteError(null);
+    setBranchToDelete(name);
   };
 
   return (
@@ -365,6 +371,22 @@ function BranchesPage() {
         onCreate={handleCreate}
         branches={branches}
         isCreating={createMutation.isPending}
+      />
+
+      <ConfirmDialog
+        open={branchToDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setBranchToDelete(null);
+        }}
+        title={`Delete branch "${branchToDelete ?? ""}"?`}
+        description={`This permanently deletes the branch from ${owner}/${repo}. This cannot be undone.`}
+        confirmLabel="Delete branch"
+        pendingLabel="Deleting..."
+        onConfirm={() => {
+          if (branchToDelete) deleteMutation.mutate(branchToDelete);
+        }}
+        isPending={deleteMutation.isPending}
+        error={deleteError}
       />
     </div>
   );

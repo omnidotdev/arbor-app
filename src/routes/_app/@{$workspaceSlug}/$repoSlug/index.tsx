@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   Copy,
@@ -25,10 +25,6 @@ import {
   RepositoryBlastRadiusPanel,
 } from "@/components/repository";
 import { Button } from "@/components/ui/button";
-import {
-  useDeleteRepositoryMutation,
-  useRepositoriesQuery,
-} from "@/generated/graphql";
 import { API_BASE_URL, GIT_BASE_URL } from "@/lib/config/env.config";
 import { getCurrentAuthHeaders } from "@/lib/graphql/graphqlClientFactory";
 import repositoryBySlugOptions from "@/lib/options/repositoryBySlug.options";
@@ -175,29 +171,10 @@ function RepositoryDetailPage() {
   const { ref, path } = Route.useSearch();
   const { session } = Route.useRouteContext();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
 
-  const [_showDeleteDialog, _setShowDeleteDialog] = useState(false);
   // Markdown files render human-readable by default (like GitHub), with a toggle
   // to the syntax-highlighted source
   const [showRawFile, setShowRawFile] = useState(false);
-
-  const _deleteMutation = useMutation({
-    mutationKey: useDeleteRepositoryMutation.getKey(),
-    mutationFn: (rowId: string) =>
-      useDeleteRepositoryMutation.fetcher({
-        input: { rowId },
-      })(),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: useRepositoriesQuery.getKey({
-          userId: session!.user.rowId!,
-          limit: 100,
-        }),
-      });
-      navigate({ to: "/repositories" });
-    },
-  });
 
   // Fetch the repository row to resolve management access for the settings link
   const repositoryQuery = useQuery(

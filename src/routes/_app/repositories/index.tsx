@@ -54,6 +54,7 @@ function RepositoriesPage() {
     name: string;
     owner: string;
   } | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   // Identity comes from the server-authoritative observer query (resolved from
   // the access token), not the client session cache: a cache miss made rowId
@@ -169,6 +170,8 @@ function RepositoriesPage() {
       });
       setDeleteTarget(null);
     },
+    onError: () =>
+      setDeleteError("Unable to delete repository. Please try again."),
   });
 
   const repositories = data?.repositories?.nodes ?? [];
@@ -328,7 +331,8 @@ function RepositoriesPage() {
                     variant="ghost"
                     size="sm"
                     className="shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                    onClick={() =>
+                    onClick={() => {
+                      setDeleteError(null);
                       setDeleteTarget({
                         rowId: repo.rowId,
                         name: repo.name,
@@ -337,8 +341,8 @@ function RepositoriesPage() {
                           repo.organization?.idpOrganizationId ??
                           repo.owner?.username ??
                           "",
-                      })
-                    }
+                      });
+                    }}
                   >
                     Delete
                   </Button>
@@ -372,6 +376,7 @@ function RepositoriesPage() {
           repositoryName={deleteTarget.name}
           ownerName={deleteTarget.owner}
           isDeleting={deleteMutation.isPending}
+          error={deleteError}
         />
       )}
     </div>
