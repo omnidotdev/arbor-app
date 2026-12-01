@@ -17,6 +17,7 @@ import {
   usePullRequestConversationQuery,
 } from "@/generated/graphql";
 import { API_BASE_URL } from "@/lib/config/env.config";
+import { getClientAccessToken } from "@/lib/graphql/graphqlClientFactory";
 import { createSseClient } from "@/lib/graphql/sseClient";
 
 interface UsePullRequestCommentSubscriptionArgs {
@@ -40,7 +41,9 @@ export const usePullRequestCommentSubscription = ({
   useEffect(() => {
     if (!pullRequestId || !accessToken || !API_BASE_URL) return;
 
-    const client = createSseClient(() => accessToken);
+    // Reconnects send the browser's latest token, not the one the page loaded
+    // with, which may have expired since
+    const client = createSseClient(() => getClientAccessToken() ?? accessToken);
 
     const unsubscribe = client.subscribe(
       {

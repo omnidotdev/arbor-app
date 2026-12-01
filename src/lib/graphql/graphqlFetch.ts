@@ -1,10 +1,13 @@
 import { parse } from "graphql";
 import { gql } from "graphql-request";
 
+import { refreshClientAccessToken } from "@/lib/graphql/clientTokenRefresh";
 import {
+  getClientAccessToken,
   getCurrentAuthHeaders,
   getGraphQLClient,
 } from "@/lib/graphql/graphqlClientFactory";
+import { retryWithFreshToken } from "@/lib/graphql/retryWithFreshToken";
 
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 import type { Variables } from "graphql-request";
@@ -29,12 +32,22 @@ export const graphqlFetch =
     const client = getGraphQLClient();
     const document: TypedDocumentNode<TData, Variables> = parse(gql`${query}`);
 
-    return client.request({
-      document,
-      variables: variables as Variables,
-      requestHeaders: {
-        ...getCurrentAuthHeaders(),
-        ...restOptions,
-      },
+    const request = () =>
+      client.request({
+        document,
+        variables: variables as Variables,
+        requestHeaders: {
+          ...getCurrentAuthHeaders(),
+          ...restOptions,
+        },
+      });
+
+    // Only the browser holds a copy of the token that can go stale; the server
+    // reads the request's own session
+    if (typeof window === "undefined") return request();
+
+    return retryWithFreshToken(request, {
+      sentToken: getClientAccessToken(),
+      refreshToken: refreshClientAccessToken,
     });
   };
