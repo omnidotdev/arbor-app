@@ -48,4 +48,30 @@ describe("transferTargets", () => {
       }).canMoveOut,
     ).toBe(false);
   });
+
+  test("a target keeps its logo and kind for the picker", () => {
+    expect(
+      transferTargets({
+        organizations: [
+          ...orgs,
+          {
+            id: "d",
+            name: "Delta",
+            slug: "delta",
+            logo: "https://example.com/delta.png",
+            type: "personal" as const,
+            roles: ["owner"],
+          },
+        ],
+        currentOrganizationId: "a",
+        isOwner: false,
+      }).targets.find((t) => t.id === "d"),
+    ).toEqual({
+      id: "d",
+      name: "Delta",
+      slug: "delta",
+      logo: "https://example.com/delta.png",
+      type: "personal",
+    });
+  });
 });

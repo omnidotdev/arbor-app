@@ -1,16 +1,14 @@
 import { workspacesUrl } from "@omnidotdev/providers/react";
 import {
+  WorkspaceMenu,
+  toWorkspaceOption,
+} from "@omnidotdev/thornberry/workspace-switcher";
+import {
   useNavigate,
   useRouteContext,
   useSearch,
 } from "@tanstack/react-router";
-import {
-  BuildingIcon,
-  CheckIcon,
-  ChevronDownIcon,
-  PlusIcon,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { CheckIcon, ChevronDownIcon, PlusIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +27,7 @@ import capitalizeFirstLetter from "@/lib/util/capitalizeFirstLetter";
 import getTierFromEntitlements from "@/lib/util/getTierFromEntitlements";
 import { cn } from "@/lib/utils";
 
+import type { OrganizationClaim } from "@omnidotdev/providers/auth";
 import type {
   EntitlementsResponse,
   Price,
@@ -54,8 +53,6 @@ export const PriceCard = ({
   const { session } = useRouteContext({ strict: false });
   const navigate = useNavigate();
   const search = useSearch({ strict: false }) as { tier?: string };
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
 
   const TIER_ORDER = ["free", "pro", "team"] as const;
   const getTierIndex = (t: string | null): number =>
@@ -85,17 +82,9 @@ export const PriceCard = ({
     return "free";
   };
 
-  // Categorize organizations by their upgrade eligibility for this tier
   // The context session is loosely typed here (strict: false), so pin the
-  // element shape the buttons and tier lookups rely on
-  const allOrgs: Array<{ id: string; name: string; slug: string }> =
-    session?.organizations ?? [];
-  const upgradeableOrgs = allOrgs.filter(
-    (org) => getTierIndex(getOrgTier(org.id)) < getTierIndex(tier),
-  );
-  const nonUpgradeableOrgs = allOrgs.filter(
-    (org) => getTierIndex(getOrgTier(org.id)) >= getTierIndex(tier),
-  );
+  // org claim shape the menu and tier lookups rely on
+  const allOrgs: OrganizationClaim[] = session?.organizations ?? [];
 
   const interval = price.recurring?.interval === "year" ? "year" : "month";
 
@@ -115,6 +104,41 @@ export const PriceCard = ({
   // A new workspace is created on the account hub's workspaces console
   const newWorkspaceUrl = workspacesUrl(ACCOUNT_URL, { loginHint });
 
+  // Offer every workspace, upgradeable ones first; one already on this tier or
+  // higher shows its plan and cannot be picked
+  const canUpgrade = (org: OrganizationClaim) =>
+    getTierIndex(getOrgTier(org.id)) < getTierIndex(tier);
+  const workspaceOptions = [
+    ...allOrgs.filter(canUpgrade).map((org) =>
+      toWorkspaceOption(org, {
+        status: { label: "Upgrade", tone: "brand" },
+      }),
+    ),
+    ...allOrgs
+      .filter((org) => !canUpgrade(org))
+      .map((org) => {
+        const orgTier = getOrgTier(org.id);
+
+        return toWorkspaceOption(org, {
+          status: {
+            label:
+              orgTier === tier
+                ? "Current plan"
+                : capitalizeFirstLetter(orgTier),
+          },
+          disabled: true,
+        });
+      }),
+  ];
+
+  // Picking a workspace opens the hub's confirm step for it
+  const handleWorkspaceSelect = (workspaceId: string) => {
+    const slug = allOrgs.find((org) => org.id === workspaceId)?.slug;
+    const href = slug ? planUrl(slug) : "";
+
+    if (href) window.location.assign(href);
+  };
+
   // Paid plans are sold only when billing and the account hub are configured
   const canBuyPlan = hasBilling && !!planUrl();
 
@@ -131,30 +155,6 @@ export const PriceCard = ({
 
   // Check if this card's tier matches the URL param (for post-sign-in auto-open)
   const shouldAutoOpen = search.tier === tier && !!session;
-
-  // Auto-open menu when redirected back from sign-in
-  useEffect(() => {
-    if (shouldAutoOpen && showDropdown) {
-      setIsMenuOpen(true);
-    }
-  }, [shouldAutoOpen, showDropdown]);
-
-  // Close menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsMenuOpen(false);
-      }
-    };
-
-    if (isMenuOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isMenuOpen]);
 
   const handleClick = () => {
     if (!session) {
@@ -180,9 +180,6 @@ export const PriceCard = ({
       navigate({ to: "/repositories" });
       return;
     }
-
-    // Has orgs - toggle dropdown
-    setIsMenuOpen((prev) => !prev);
   };
 
   const buttonContent = isFreeTier
@@ -253,82 +250,33 @@ export const PriceCard = ({
 
       <CardFooter className="mt-auto pt-8">
         {showDropdown ? (
-          <div className="relative w-full" ref={menuRef}>
+          <WorkspaceMenu
+            workspaces={workspaceOptions}
+            onSelect={handleWorkspaceSelect}
+            groupLabel="Your workspaces"
+            defaultOpen={shouldAutoOpen}
+            actions={
+              newWorkspaceUrl
+                ? [
+                    {
+                      id: "create-new",
+                      label: "New workspace",
+                      icon: <PlusIcon className="size-4" />,
+                      href: newWorkspaceUrl,
+                    },
+                  ]
+                : []
+            }
+          >
             <Button
               variant={isTeamTier ? "default" : "outline"}
               size="lg"
               className="w-full font-semibold"
-              onClick={handleClick}
             >
               {buttonContent}
               <ChevronDownIcon className="ml-2 h-4 w-4" />
             </Button>
-
-            {isMenuOpen && (
-              <div className="absolute top-full left-0 z-50 mt-1 w-full rounded-md border bg-popover p-1 shadow-md">
-                {allOrgs.length > 0 && (
-                  <>
-                    <div className="p-2 font-medium text-muted-foreground text-sm">
-                      Your workspaces
-                    </div>
-                    {upgradeableOrgs.map((org) => (
-                      <a
-                        key={org.id}
-                        href={planUrl(org.slug)}
-                        className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent focus:bg-accent focus:outline-none"
-                      >
-                        <BuildingIcon
-                          size={16}
-                          className="text-muted-foreground"
-                        />
-                        <span className="flex-1 truncate font-medium text-sm">
-                          {org.name}
-                        </span>
-                        <span className="rounded bg-primary/10 px-1.5 py-0.5 text-primary text-xs">
-                          Upgrade
-                        </span>
-                      </a>
-                    ))}
-                    {nonUpgradeableOrgs.map((org) => {
-                      const orgTier = getOrgTier(org.id);
-                      const isSameTier = orgTier === tier;
-
-                      return (
-                        <div
-                          key={org.id}
-                          className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm opacity-60"
-                        >
-                          <BuildingIcon
-                            size={16}
-                            className="text-muted-foreground"
-                          />
-                          <span className="flex-1 truncate font-medium text-sm">
-                            {org.name}
-                          </span>
-                          <span className="rounded bg-muted px-1.5 py-0.5 text-muted-foreground text-xs">
-                            {isSameTier
-                              ? "Current plan"
-                              : capitalizeFirstLetter(orgTier)}
-                          </span>
-                        </div>
-                      );
-                    })}
-                    <div className="my-1 h-px bg-border" />
-                  </>
-                )}
-
-                {newWorkspaceUrl && (
-                  <a
-                    href={newWorkspaceUrl}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent focus:bg-accent focus:outline-none"
-                  >
-                    <PlusIcon size={16} className="text-muted-foreground" />
-                    <span className="font-medium text-sm">New workspace</span>
-                  </a>
-                )}
-              </div>
-            )}
-          </div>
+          </WorkspaceMenu>
         ) : noWorkspacePlanUrl ? (
           <Button
             variant={isTeamTier ? "default" : "outline"}

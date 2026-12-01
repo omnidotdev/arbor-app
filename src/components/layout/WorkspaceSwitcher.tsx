@@ -2,7 +2,10 @@ import {
   useOrganization as useWorkspace,
   workspacesUrl,
 } from "@omnidotdev/providers/react";
-import { WorkspaceSwitcher as SharedWorkspaceSwitcher } from "@omnidotdev/thornberry/workspace-switcher";
+import {
+  WorkspaceSwitcher as SharedWorkspaceSwitcher,
+  toWorkspaceOption,
+} from "@omnidotdev/thornberry/workspace-switcher";
 import { useNavigate, useParams } from "@tanstack/react-router";
 
 import useHubLoginHint from "@/lib/auth/useHubLoginHint";
@@ -49,12 +52,7 @@ const WorkspaceSwitcher = () => {
   return (
     <SharedWorkspaceSwitcher
       variant="sidebar"
-      workspaces={workspaces.map((org) => ({
-        id: org.id,
-        name: org.name,
-        slug: org.slug,
-        logo: org.logo,
-      }))}
+      workspaces={workspaces.map((org) => toWorkspaceOption(org))}
       currentWorkspaceId={current.id}
       onSelect={handleSelect}
       {...(ACCOUNT_URL && {

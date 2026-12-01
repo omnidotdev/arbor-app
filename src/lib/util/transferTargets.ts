@@ -5,6 +5,8 @@ interface WorkspaceClaim {
   id: string;
   name?: string | null;
   slug?: string | null;
+  logo?: string | null;
+  type?: "personal" | "team";
   roles?: string[] | null;
 }
 
@@ -25,7 +27,13 @@ export const transferTargets = ({
   isOwner: boolean;
 }): {
   canMoveOut: boolean;
-  targets: { id: string; name: string; slug: string }[];
+  targets: {
+    id: string;
+    name: string;
+    slug: string;
+    logo?: string;
+    type?: "personal" | "team";
+  }[];
 } => {
   const mayManage = (org: WorkspaceClaim) =>
     (org.roles ?? []).some((role) => MOVE_ROLES.has(role));
@@ -45,6 +53,10 @@ export const transferTargets = ({
       id: org.id,
       name: org.name || `@${org.slug}`,
       slug: org.slug as string,
+      // Carry the logo and kind through so the picker shows them like the
+      // switcher does
+      ...(org.logo && { logo: org.logo }),
+      ...(org.type && { type: org.type }),
     }));
 
   return { canMoveOut, targets };
