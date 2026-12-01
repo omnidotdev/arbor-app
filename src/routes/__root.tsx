@@ -11,7 +11,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Toaster } from "sonner";
 
 import CommandPalette from "@/components/CommandPalette";
@@ -24,6 +24,7 @@ import {
 import app from "@/lib/config/app.config";
 import { isDevEnv } from "@/lib/config/env.config";
 import { fetchArborAccess, fetchMaintenanceMode } from "@/lib/flags";
+import { refreshClientAccessToken } from "@/lib/graphql/clientTokenRefresh";
 import { setAccessToken } from "@/lib/graphql/graphqlClientFactory";
 import appCss from "@/lib/styles/globals.css?url";
 import createMetaTags from "@/lib/util/createMetaTags";
@@ -52,26 +53,6 @@ export interface ExtendedSession {
   organizations: OrganizationClaim[];
 }
 
-/** Parse exp claim from a JWT without verifying signature */
-function getTokenExpMs(token: string): number | null {
-  try {
-    const payload = JSON.parse(atob(token.split(".")[1]));
-    return (payload.exp as number) * 1000;
-  } catch {
-    return null;
-  }
-}
-
-/** Fetch a fresh access token from the server session */
-async function refreshAccessToken(): Promise<string | undefined> {
-  try {
-    const { session } = await fetchSession();
-    return session?.accessToken;
-  } catch {
-    return undefined;
-  }
-}
-
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
   session: ExtendedSession | null;
@@ -82,6 +63,12 @@ export const Route = createRootRouteWithContext<{
   beforeLoad: async () => {
     const { session, authDegraded, authBaseUrl } = await fetchSession();
     const typedSession = session as ExtendedSession | null;
+
+    // Hand the fresh token to the browser's GraphQL transport before child
+    // routes load, so their queries never go out with an expired copy
+    if (typeof window !== "undefined")
+      setAccessToken(typedSession?.accessToken);
+
     const { isMaintenanceMode } = await fetchMaintenanceMode({
       data: {
         userId: typedSession?.user?.id,
@@ -171,8 +158,9 @@ function MaintenancePage() {
 }
 
 function RootComponent() {
-  // Keep the OAuth access token fresh while the user is idle
-  useSessionRefresh(fetchSession);
+  // Keep the OAuth access token fresh while the user is idle, and hand each
+  // refreshed token to the browser's GraphQL transport
+  useSessionRefresh(refreshClientAccessToken);
 
   const { isMaintenanceMode, session } = useRouteContext({ from: "__root__" });
 
@@ -183,37 +171,11 @@ function RootComponent() {
       state.matches.some((match) => String(match.routeId).startsWith("/_app")),
   });
 
-  const [currentToken, setCurrentToken] = useState(session?.accessToken);
-
-  // Sync access token to GraphQL client for client-side requests
+  // Sync the server-rendered session's access token to the GraphQL client for
+  // client-side requests (later navigations set it in `beforeLoad`)
   useEffect(() => {
-    const token = currentToken ?? session?.accessToken;
-    if (token) {
-      setAccessToken(token);
-    }
-  }, [currentToken, session?.accessToken]);
-
-  // Proactively refresh the token before it expires
-  useEffect(() => {
-    const token = currentToken ?? session?.accessToken;
-    if (!token) return;
-
-    const expMs = getTokenExpMs(token);
-    if (!expMs) return;
-
-    // Refresh 60s before expiry
-    const refreshAt = expMs - Date.now() - 60_000;
-    if (refreshAt <= 0) {
-      refreshAccessToken().then(setCurrentToken);
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      refreshAccessToken().then(setCurrentToken);
-    }, refreshAt);
-
-    return () => clearTimeout(timer);
-  }, [currentToken, session?.accessToken]);
+    setAccessToken(session?.accessToken);
+  }, [session?.accessToken]);
 
   if (isMaintenanceMode) {
     return (

@@ -50,3 +50,9 @@ export const setAccessToken = (token: string | null | undefined): void => {
 
 export const getCurrentAuthHeaders = (): Record<string, string> =>
   toAuthHeaders(getCurrentToken());
+
+/**
+ * The access token the browser currently sends, or null before one is set.
+ * Read at call time, so a long-lived connection reconnects with the latest
+ */
+export const getClientAccessToken = (): string | null => accessToken;
