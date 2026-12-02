@@ -1,6 +1,8 @@
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
 import { BASE_URL } from "@/lib/config/env.config";
+import loadOgVersion from "@/lib/og/loadOgVersion";
+import ogImageUrl from "@/lib/og/ogImageUrl";
 import movedRepositoryOptions from "@/lib/options/movedRepository.options";
 import repositoryBySlugOptions from "@/lib/options/repositoryBySlug.options";
 import createMetaTags from "@/lib/util/createMetaTags";
@@ -42,12 +44,19 @@ export const Route = createFileRoute("/_app/@{$workspaceSlug}/$repoSlug")({
       statusCode: 301,
     });
   },
-  head: ({ params }) => ({
+  loader: async ({ params }) => ({
+    ogVersion: await loadOgVersion(params.workspaceSlug, params.repoSlug),
+  }),
+  head: ({ params, loaderData }) => ({
     meta: [
       ...createMetaTags({
         title: `${params.workspaceSlug}/${params.repoSlug}`,
         description: "Repository on Arbor",
-        image: `${BASE_URL}/api/og/repo/${params.workspaceSlug}/${params.repoSlug}`,
+        image: ogImageUrl(
+          params.workspaceSlug,
+          params.repoSlug,
+          loaderData?.ogVersion,
+        ),
         url: `${BASE_URL}/@${params.workspaceSlug}/${params.repoSlug}`,
       }),
     ],
