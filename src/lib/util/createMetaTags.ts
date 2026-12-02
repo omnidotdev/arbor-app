@@ -1,3 +1,5 @@
+import ogImage from "@/assets/og/og.png?url";
+import ogApplyImage from "@/assets/og/og-apply.png?url";
 import app from "@/lib/config/app.config";
 import { BASE_URL } from "@/lib/config/env.config";
 
@@ -8,6 +10,18 @@ interface Params {
   keywords?: string;
   url?: string;
 }
+
+/**
+ * Static share images, imported so Vite fingerprints their URLs
+ * (`/assets/og-<hash>.png`). Link previews cache an image by URL for days, so
+ * a changed image must get a new URL; the hash does that automatically. The
+ * unversioned `public/arbor_og*.png` copies keep serving links already shared
+ */
+const STATIC_OG_IMAGES = { og: ogImage, "og-apply": ogApplyImage } as const;
+
+/** Absolute, fingerprinted URL of a static share image */
+export const staticOgImage = (name: keyof typeof STATIC_OG_IMAGES) =>
+  new URL(STATIC_OG_IMAGES[name], BASE_URL).toString();
 
 /**
  * Create meta tags.
@@ -44,21 +58,11 @@ const createMetaTags = ({
       content: description,
     },
     { property: "og:url", content: url },
-    ...(image
-      ? [
-          { name: "twitter:image", content: image },
-          { name: "twitter:card", content: "summary_large_image" },
-          { property: "og:image", content: image },
-          { property: "og:image:width", content: "1200" },
-          { property: "og:image:height", content: "630" },
-        ]
-      : [
-          { name: "twitter:image", content: `${BASE_URL}/arbor_og.png` },
-          { name: "twitter:card", content: "summary_large_image" },
-          { property: "og:image", content: `${BASE_URL}/arbor_og.png` },
-          { property: "og:image:width", content: "1200" },
-          { property: "og:image:height", content: "630" },
-        ]),
+    { name: "twitter:image", content: image ?? staticOgImage("og") },
+    { name: "twitter:card", content: "summary_large_image" },
+    { property: "og:image", content: image ?? staticOgImage("og") },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
   ];
 
   return tags;

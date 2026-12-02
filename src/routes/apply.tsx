@@ -12,7 +12,7 @@ import {
 import signIn from "@/lib/auth/signIn";
 import { BETA_TERMS_VERSION } from "@/lib/beta/terms";
 import { BASE_URL } from "@/lib/config/env.config";
-import createMetaTags from "@/lib/util/createMetaTags";
+import createMetaTags, { staticOgImage } from "@/lib/util/createMetaTags";
 
 export const Route = createFileRoute("/apply")({
   head: () => ({
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/apply")({
         title: "Apply for the closed beta",
         description: "Apply to join the arbor closed beta.",
         url: `${BASE_URL}/apply`,
-        image: `${BASE_URL}/arbor_og_apply.png`,
+        image: staticOgImage("og-apply"),
       }),
     ],
   }),
