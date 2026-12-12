@@ -1,3 +1,4 @@
+import { startSignInOnce } from "@omnidotdev/providers/react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
@@ -42,8 +43,10 @@ function SignInPage() {
     [returnTo],
   );
 
+  // One tab starts the automatic sign-in; the others reload once it is done,
+  // so tabs never overwrite each other's sign-in
   useEffect(() => {
-    startSignIn();
+    startSignInOnce(startSignIn, { onWaitExpired: () => setFailed(true) });
   }, [startSignIn]);
 
   return (

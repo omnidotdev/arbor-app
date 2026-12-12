@@ -1,6 +1,15 @@
-import { useIdentitySync } from "@omnidotdev/providers/react";
+import {
+  SessionRecoveryNotice,
+  useIdentitySync,
+} from "@omnidotdev/providers/react";
+import { buttonVariants } from "@omnidotdev/thornberry/button";
 import { SidebarInset, SidebarProvider } from "@omnidotdev/thornberry/sidebar";
-import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
+import {
+  Outlet,
+  createFileRoute,
+  redirect,
+  useRouter,
+} from "@tanstack/react-router";
 import { useMemo } from "react";
 
 import AppSidebar from "@/components/layout/AppSidebar";
@@ -44,15 +53,21 @@ export const Route = createFileRoute("/_app")({
 });
 
 function AuthenticatedLayout() {
-  const { session, authBaseUrl } = Route.useRouteContext();
+  const router = useRouter();
+  const { session, authStatus, idpSessionHash, authBaseUrl } =
+    Route.useRouteContext();
 
-  // Stay signed in as the same account as Omni: follow a switch or sign-out
-  // made in another app
-  useIdentitySync({
+  // Stay signed in as the same account as Omni (follow a switch or sign-out
+  // made in another app), and restore a sign-in Omni ended, once across every
+  // tab so tabs never race each other's sign-in
+  const { recovery, signInAgain } = useIdentitySync({
     authBaseUrl,
     subject: session?.user?.identityProviderId,
+    authStatus,
+    idpSessionHash,
     onSignedOut: followSignOut,
     onSwitched: followSwitch,
+    recheck: () => router.invalidate(),
   });
 
   // Workspaces come from JWT org claims, not a DB query, so the list always
@@ -76,7 +91,20 @@ function AuthenticatedLayout() {
               </header>
 
               <main className="min-h-0 flex-1 overflow-auto">
-                <Outlet />
+                {recovery === "idle" ? (
+                  <Outlet />
+                ) : (
+                  // A sign-in that ended shows a short wait while it is
+                  // restored, or a "Sign in again" prompt, never empty pages
+                  <SessionRecoveryNotice
+                    recovery={recovery}
+                    onSignIn={signInAgain}
+                    className="mx-auto flex flex-col items-center gap-3 px-4 py-24 text-center"
+                    titleClassName="text-xl font-semibold"
+                    textClassName="text-sm text-muted-foreground"
+                    buttonClassName={buttonVariants({ className: "mt-2" })}
+                  />
+                )}
               </main>
             </SidebarInset>
           </div>

@@ -12,6 +12,7 @@ import type { GetAuthSession } from "@omnidotdev/providers/auth";
 
 const makeSession = (accessToken?: string): GetAuthSession => ({
   accessToken,
+  authStatus: accessToken ? "active" : "degraded",
   organizations: [],
   user: {
     id: "user-1",
