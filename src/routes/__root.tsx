@@ -32,7 +32,7 @@ import ThemeProvider from "@/providers/ThemeProvider";
 import { fetchSession } from "@/server/functions/auth";
 import { getTheme } from "@/server/functions/theme";
 
-import type { OrganizationClaim } from "@omnidotdev/providers/auth";
+import type { AuthStatus, OrganizationClaim } from "@omnidotdev/providers/auth";
 import type { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
@@ -57,11 +57,14 @@ export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
   session: ExtendedSession | null;
   authDegraded: boolean;
+  authStatus?: AuthStatus;
+  idpSessionHash?: string;
   isMaintenanceMode: boolean;
   canAccessArbor: boolean;
 }>()({
   beforeLoad: async () => {
-    const { session, authDegraded, authBaseUrl } = await fetchSession();
+    const { session, authDegraded, authStatus, idpSessionHash, authBaseUrl } =
+      await fetchSession();
     const typedSession = session as ExtendedSession | null;
 
     // Hand the fresh token to the browser's GraphQL transport before child
@@ -85,6 +88,8 @@ export const Route = createRootRouteWithContext<{
     return {
       session: typedSession,
       authDegraded,
+      authStatus,
+      idpSessionHash,
       authBaseUrl,
       isMaintenanceMode,
       canAccessArbor,
