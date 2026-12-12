@@ -1,5 +1,11 @@
 # @omnidotdev/arbor-app
 
+## 0.1.1
+
+### Patch Changes
+
+- [#98](https://github.com/omnidotdev/arbor-app/pull/98) [`3786dba`](https://github.com/omnidotdev/arbor-app/commit/3786dba9b1aa99eb50ca23a77f059a2c1e1d53f7) Thanks [@coopbri](https://github.com/coopbri)! - Restore a sign-in that ended in Omni (signed out and in again elsewhere) instead of showing pages with no workspaces. One tab signs in again and the others follow, so signing in again in several tabs no longer fails. If that does not work, the page offers a "Sign in again" button.
+
 ## 0.1.0
 
 ### Minor Changes
