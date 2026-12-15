@@ -4315,6 +4315,18 @@ export type Mutation = {
    */
   reopenPullRequest?: Maybe<SetPullRequestStatePayload>;
   /**
+   * Make a repository private or public. Takes its owner, an owner or admin
+   * of its workspace, or an admin collaborator. Making a workspace
+   * repository private must fit the workspace's plan.
+   */
+  setRepositoryVisibility?: Maybe<SetWorkspaceRepositoryVisibilityPayload>;
+  /**
+   * Make a repository a first-party product manages private or public, for a
+   * member (token in the X-Arbor-Member-Token header) who is an owner or
+   * admin of its workspace. Making it private must fit the workspace's plan.
+   */
+  setWorkspaceRepositoryVisibility?: Maybe<SetWorkspaceRepositoryVisibilityPayload>;
+  /**
    * Submit (or re-submit after a decline) the authenticated user's arbor
    * closed-beta tester application. Requires accepting the beta terms.
    */
@@ -4701,6 +4713,18 @@ export type MutationRenameRepositoryArgs = {
 /** The root mutation type which contains root level fields which mutate data. */
 export type MutationReopenPullRequestArgs = {
   input: SetPullRequestStateInput;
+};
+
+
+/** The root mutation type which contains root level fields which mutate data. */
+export type MutationSetRepositoryVisibilityArgs = {
+  input: SetRepositoryVisibilityInput;
+};
+
+
+/** The root mutation type which contains root level fields which mutate data. */
+export type MutationSetWorkspaceRepositoryVisibilityArgs = {
+  input: SetWorkspaceRepositoryVisibilityInput;
 };
 
 
@@ -10315,7 +10339,6 @@ export type RepositoryPatch = {
   name?: InputMaybe<Scalars['String']['input']>;
   slug?: InputMaybe<Scalars['String']['input']>;
   updatedAt?: InputMaybe<Scalars['Datetime']['input']>;
-  visibility?: InputMaybe<Visibility>;
 };
 
 export type RepositoryRelationship = Node & {
@@ -11431,6 +11454,37 @@ export type SetPullRequestStatePayload = {
   rowId?: Maybe<Scalars['UUID']['output']>;
   /** The pull request's state after the change. */
   state?: Maybe<Scalars['String']['output']>;
+};
+
+/** Input for setting a repository's visibility. */
+export type SetRepositoryVisibilityInput = {
+  /** The repository row ID. */
+  rowId: Scalars['UUID']['input'];
+  /** The visibility to set. */
+  visibility: Visibility;
+};
+
+/** Input for setting a workspace repository's visibility on a member's behalf. */
+export type SetWorkspaceRepositoryVisibilityInput = {
+  /** The workspace the repository is in, as its identity-provider organization id. */
+  idpOrganizationId: Scalars['String']['input'];
+  /** The repository slug. */
+  slug: Scalars['String']['input'];
+  /** The visibility to set. */
+  visibility: Visibility;
+};
+
+/** Result of setting a workspace repository's visibility. */
+export type SetWorkspaceRepositoryVisibilityPayload = {
+  __typename?: 'SetWorkspaceRepositoryVisibilityPayload';
+  /** Error message, if the change failed. */
+  error?: Maybe<Scalars['String']['output']>;
+  /** The repository row ID. */
+  rowId?: Maybe<Scalars['UUID']['output']>;
+  /** The repository slug. */
+  slug?: Maybe<Scalars['String']['output']>;
+  /** The repository's visibility after the change. */
+  visibility?: Maybe<Visibility>;
 };
 
 export type Stack = Node & {
@@ -15006,13 +15060,20 @@ export type RepositoryPatch = {
   name?: string | null | undefined;
   slug?: string | null | undefined;
   updatedAt?: Date | null | undefined;
-  visibility?: Visibility | null | undefined;
 };
 
 /** Input for closing or reopening a pull request. */
 export type SetPullRequestStateInput = {
   /** The pull request to act on. */
   pullRequestId: string;
+};
+
+/** Input for setting a repository's visibility. */
+export type SetRepositoryVisibilityInput = {
+  /** The repository row ID. */
+  rowId: string;
+  /** The visibility to set. */
+  visibility: Visibility;
 };
 
 /** An input for mutations affecting `Stack` */
@@ -15199,6 +15260,13 @@ export type RenameRepositoryMutationVariables = Exact<{
 
 
 export type RenameRepositoryMutation = { renameRepository: { error: string | null, repository: { rowId: string, name: string, slug: string, owner: { rowId: string, username: string } | null, organization: { rowId: string, idpOrganizationId: string, slug: string | null } | null } | null } | null };
+
+export type SetRepositoryVisibilityMutationVariables = Exact<{
+  input: SetRepositoryVisibilityInput;
+}>;
+
+
+export type SetRepositoryVisibilityMutation = { setRepositoryVisibility: { rowId: string | null, visibility: Visibility | null, error: string | null } | null };
 
 export type UpdateRepositoryMutationVariables = Exact<{
   input: UpdateRepositoryInput;
@@ -16016,6 +16084,34 @@ useRenameRepositoryMutation.getKey = () => ['RenameRepository'];
 
 
 useRenameRepositoryMutation.fetcher = (variables: RenameRepositoryMutationVariables, options?: RequestInit['headers']) => graphqlFetch<RenameRepositoryMutation, RenameRepositoryMutationVariables>(RenameRepositoryDocument, variables, options);
+
+export const SetRepositoryVisibilityDocument = new TypedDocumentString(`
+    mutation SetRepositoryVisibility($input: SetRepositoryVisibilityInput!) {
+  setRepositoryVisibility(input: $input) {
+    rowId
+    visibility
+    error
+  }
+}
+    `);
+
+export const useSetRepositoryVisibilityMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<SetRepositoryVisibilityMutation, TError, SetRepositoryVisibilityMutationVariables, TContext>) => {
+    
+    return useMutation<SetRepositoryVisibilityMutation, TError, SetRepositoryVisibilityMutationVariables, TContext>(
+      {
+    mutationKey: ['SetRepositoryVisibility'],
+    mutationFn: (variables?: SetRepositoryVisibilityMutationVariables) => graphqlFetch<SetRepositoryVisibilityMutation, SetRepositoryVisibilityMutationVariables>(SetRepositoryVisibilityDocument, variables)(),
+    ...options
+  }
+    )};
+
+useSetRepositoryVisibilityMutation.getKey = () => ['SetRepositoryVisibility'];
+
+
+useSetRepositoryVisibilityMutation.fetcher = (variables: SetRepositoryVisibilityMutationVariables, options?: RequestInit['headers']) => graphqlFetch<SetRepositoryVisibilityMutation, SetRepositoryVisibilityMutationVariables>(SetRepositoryVisibilityDocument, variables, options);
 
 export const UpdateRepositoryDocument = new TypedDocumentString(`
     mutation UpdateRepository($input: UpdateRepositoryInput!) {
