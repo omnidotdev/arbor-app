@@ -1,0 +1,7 @@
+mutation SetRepositoryVisibility($input: SetRepositoryVisibilityInput!) {
+  setRepositoryVisibility(input: $input) {
+    rowId
+    visibility
+    error
+  }
+}

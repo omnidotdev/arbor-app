@@ -31,6 +31,7 @@ import {
   useDeleteRepositoryMutation,
   useDiscoverDependenciesMutation,
   useRenameRepositoryMutation,
+  useSetRepositoryVisibilityMutation,
   useTransferRepositoryMutation,
   useUpdateRepositoryMutation,
 } from "@/generated/graphql";
@@ -99,6 +100,7 @@ function RepositorySettingsPage() {
   const [slug, setSlug] = useState(repository?.slug ?? "");
   const [description, setDescription] = useState(repository?.description ?? "");
   const [renameError, setRenameError] = useState<string | null>(null);
+  const [visibilityError, setVisibilityError] = useState<string | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [showTransferDialog, setShowTransferDialog] = useState(false);
@@ -158,6 +160,30 @@ function RepositorySettingsPage() {
       // Avoid leaking internal error detail to the UI
       setRenameError("Unable to rename repository. Please try again.");
     },
+  });
+
+  // Visibility has its own mutation: making a workspace repository private
+  // counts against the workspace's plan, and is the request's only write
+  const visibilityMutation = useMutation({
+    mutationKey: useSetRepositoryVisibilityMutation.getKey(),
+    mutationFn: (visibility: Visibility) => {
+      const rowId = repository?.rowId;
+      if (!rowId) throw new Error("missing repository");
+      return useSetRepositoryVisibilityMutation.fetcher({
+        input: { rowId, visibility },
+      })();
+    },
+    onSuccess: (result) => {
+      const error = result.setRepositoryVisibility?.error;
+      if (error) {
+        setVisibilityError(error);
+        return;
+      }
+      setVisibilityError(null);
+      invalidateRepository();
+    },
+    onError: () =>
+      setVisibilityError("Unable to change visibility. Please try again."),
   });
 
   const updateMutation = useMutation({
@@ -319,10 +345,9 @@ function RepositorySettingsPage() {
 
   const setVisibility = (visibility: "public" | "private") => {
     if (repository?.visibility === visibility) return;
-    updateMutation.mutate({
-      visibility:
-        visibility === "public" ? Visibility.Public : Visibility.Private,
-    });
+    visibilityMutation.mutate(
+      visibility === "public" ? Visibility.Public : Visibility.Private,
+    );
   };
 
   const setDefaultBranch = (defaultBranch: string) => {
@@ -551,7 +576,7 @@ function RepositorySettingsPage() {
                   repository.visibility === "public" ? "default" : "outline"
                 }
                 size="sm"
-                disabled={updateMutation.isPending}
+                disabled={visibilityMutation.isPending}
                 onClick={() => setVisibility("public")}
               >
                 <Globe className="mr-2 h-4 w-4" />
@@ -562,13 +587,16 @@ function RepositorySettingsPage() {
                   repository.visibility === "private" ? "default" : "outline"
                 }
                 size="sm"
-                disabled={updateMutation.isPending}
+                disabled={visibilityMutation.isPending}
                 onClick={() => setVisibility("private")}
               >
                 <Lock className="mr-2 h-4 w-4" />
                 Private
               </Button>
             </div>
+            {visibilityError && (
+              <p className="text-destructive text-sm">{visibilityError}</p>
+            )}
           </section>
 
           {/* Default branch */}
