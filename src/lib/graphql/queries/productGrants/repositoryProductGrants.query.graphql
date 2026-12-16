@@ -1,0 +1,11 @@
+query RepositoryProductGrants($repositoryId: UUID!) {
+  repositoryProductGrants(repositoryId: $repositoryId) {
+    rowId
+    productName
+    productUsername
+    refPatterns
+    landWhenChecksPass
+    grantedByUsername
+    createdAt
+  }
+}

@@ -4,6 +4,7 @@ export { BreadcrumbNav } from "./BreadcrumbNav";
 export { CommitAuthorAvatar } from "./CommitAuthorAvatar";
 export { CommitFileDiffCard } from "./CommitFileDiffCard";
 export { CommitList } from "./CommitList";
+export { ConnectedProducts } from "./ConnectedProducts";
 export { CreateBranchDialog } from "./CreateBranchDialog";
 export { CreateRepositoryDialog } from "./CreateRepositoryDialog";
 export { DeleteRepositoryDialog } from "./DeleteRepositoryDialog";

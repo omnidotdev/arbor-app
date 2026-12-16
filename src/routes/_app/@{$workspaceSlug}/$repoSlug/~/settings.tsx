@@ -18,6 +18,7 @@ import {
 import { useEffect, useState } from "react";
 
 import {
+  ConnectedProducts,
   DeleteRepositoryDialog,
   TransferRepositoryDialog,
 } from "@/components/repository";
@@ -772,6 +773,8 @@ function RepositorySettingsPage() {
 
             {bpError && <p className="text-destructive text-sm">{bpError}</p>}
           </section>
+
+          {repositoryId && <ConnectedProducts repositoryId={repositoryId} />}
 
           {canMoveOut && targets.length > 0 && (
             <section className="space-y-4 rounded-lg border p-6">
