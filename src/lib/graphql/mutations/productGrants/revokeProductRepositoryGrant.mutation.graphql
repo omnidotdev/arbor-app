@@ -1,0 +1,10 @@
+mutation RevokeProductRepositoryGrant($repositoryId: UUID!, $grantId: UUID!) {
+  revokeProductRepositoryGrant(
+    input: { repositoryId: $repositoryId, grantId: $grantId }
+  ) {
+    grant {
+      rowId
+    }
+    error
+  }
+}

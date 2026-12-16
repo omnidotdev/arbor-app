@@ -30,6 +30,7 @@ const GATES: Array<[mutation: RegExp, gate: RegExp]> = [
   [/\buseDeleteRepositoryMutation\b/, /<DeleteRepositoryDialog\b/],
   [/\buseDeleteBranchProtectionRuleMutation\b/, /<ConfirmDialog\b/],
   [/\buseRemoveProjectRepositoryMutation\b/, /<ConfirmDialog\b/],
+  [/\buseRevokeProductRepositoryGrantMutation\b/, /<ConnectedProductsList\b/],
 ];
 
 describe("destructive actions", () => {

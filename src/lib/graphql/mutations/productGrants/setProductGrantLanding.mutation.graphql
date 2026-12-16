@@ -1,0 +1,15 @@
+mutation SetProductGrantLanding(
+  $repositoryId: UUID!
+  $grantId: UUID!
+  $enabled: Boolean!
+) {
+  setProductGrantLanding(
+    input: { repositoryId: $repositoryId, grantId: $grantId, enabled: $enabled }
+  ) {
+    grant {
+      rowId
+      landWhenChecksPass
+    }
+    error
+  }
+}

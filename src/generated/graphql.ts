@@ -1416,6 +1416,8 @@ export enum ChangeOrderBy {
   VerificationChecksDistinctCountCategoryDesc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_CATEGORY_DESC',
   VerificationChecksDistinctCountChangeIdAsc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_CHANGE_ID_ASC',
   VerificationChecksDistinctCountChangeIdDesc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_CHANGE_ID_DESC',
+  VerificationChecksDistinctCountCommitShaAsc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_COMMIT_SHA_ASC',
+  VerificationChecksDistinctCountCommitShaDesc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_COMMIT_SHA_DESC',
   VerificationChecksDistinctCountCreatedAtAsc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_CREATED_AT_ASC',
   VerificationChecksDistinctCountCreatedAtDesc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_CREATED_AT_DESC',
   VerificationChecksDistinctCountDetailsUrlAsc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_DETAILS_URL_ASC',
@@ -3301,6 +3303,10 @@ export type GitObject = {
   repository: Repository;
 };
 
+export type GrantRepositoryToProductInput = {
+  repositoryId: Scalars['UUID']['input'];
+};
+
 export type HavingDatetimeFilter = {
   equalTo?: InputMaybe<Scalars['Datetime']['input']>;
   greaterThan?: InputMaybe<Scalars['Datetime']['input']>;
@@ -4151,6 +4157,24 @@ export type MergeQueueEntryVarianceSampleAggregates = {
   position?: Maybe<Scalars['BigFloat']['output']>;
 };
 
+export type MintProductRepositoryTokenInput = {
+  /** read or write. */
+  permission: Scalars['String']['input'];
+  repositoryId: Scalars['UUID']['input'];
+};
+
+/** A minted product job token. */
+export type MintProductRepositoryTokenPayload = {
+  __typename?: 'MintProductRepositoryTokenPayload';
+  error?: Maybe<Scalars['String']['output']>;
+  expiresAt?: Maybe<Scalars['Datetime']['output']>;
+  permission?: Maybe<Scalars['String']['output']>;
+  /** Branches the token may push, as full-form ref globs. */
+  refPatterns?: Maybe<Array<Scalars['String']['output']>>;
+  /** The token, shown once. */
+  token?: Maybe<Scalars['String']['output']>;
+};
+
 /** The root mutation type which contains root level fields which mutate data. */
 export type Mutation = {
   __typename?: 'Mutation';
@@ -4269,6 +4293,11 @@ export type Mutation = {
    */
   enqueueStack?: Maybe<EnqueueStackPayload>;
   /**
+   * Grant the calling first-party product a repository, for a member (token
+   * in the X-Arbor-Member-Token header) who administers it. Idempotent.
+   */
+  grantRepositoryToProduct?: Maybe<ProductRepositoryGrantPayload>;
+  /**
    * Initialize git storage for a repository.
    * Called after the repository record is created in the database.
    */
@@ -4284,6 +4313,12 @@ export type Mutation = {
    * Requires write access to the repository.
    */
   mergePullRequest?: Maybe<MergePullRequestPayload>;
+  /**
+   * Mint a one-hour token for a repository the calling product holds an
+   * active grant on, confined to that repository and the grant's branches.
+   * The token is returned once.
+   */
+  mintProductRepositoryToken?: Maybe<MintProductRepositoryTokenPayload>;
   /**
    * Open a pull request from a source branch into a target branch. Assigns
    * the next per-repository number and records the authenticated user as
@@ -4314,6 +4349,16 @@ export type Mutation = {
    * request cannot be reopened.
    */
   reopenPullRequest?: Maybe<SetPullRequestStatePayload>;
+  /**
+   * Revoke a product's access to a repository: the product's own, or any
+   * product's for a repository administrator.
+   */
+  revokeProductRepositoryGrant?: Maybe<ProductRepositoryGrantPayload>;
+  /**
+   * Let a connected product merge its own changes once every required check
+   * passes, or stop it. Only a repository administrator, signed in.
+   */
+  setProductGrantLanding?: Maybe<ProductRepositoryGrantPayload>;
   /**
    * Make a repository private or public. Takes its owner, an owner or admin
    * of its workspace, or an admin collaborator. Making a workspace
@@ -4669,6 +4714,12 @@ export type MutationEnqueueStackArgs = {
 
 
 /** The root mutation type which contains root level fields which mutate data. */
+export type MutationGrantRepositoryToProductArgs = {
+  input: GrantRepositoryToProductInput;
+};
+
+
+/** The root mutation type which contains root level fields which mutate data. */
 export type MutationInitializeRepositoryArgs = {
   input: InitializeRepositoryInput;
 };
@@ -4683,6 +4734,12 @@ export type MutationMergeChangeArgs = {
 /** The root mutation type which contains root level fields which mutate data. */
 export type MutationMergePullRequestArgs = {
   input: MergePullRequestInput;
+};
+
+
+/** The root mutation type which contains root level fields which mutate data. */
+export type MutationMintProductRepositoryTokenArgs = {
+  input: MintProductRepositoryTokenInput;
 };
 
 
@@ -4713,6 +4770,18 @@ export type MutationRenameRepositoryArgs = {
 /** The root mutation type which contains root level fields which mutate data. */
 export type MutationReopenPullRequestArgs = {
   input: SetPullRequestStateInput;
+};
+
+
+/** The root mutation type which contains root level fields which mutate data. */
+export type MutationRevokeProductRepositoryGrantArgs = {
+  input: RevokeProductRepositoryGrantInput;
+};
+
+
+/** The root mutation type which contains root level fields which mutate data. */
+export type MutationSetProductGrantLandingArgs = {
+  input: SetProductGrantLandingInput;
 };
 
 
@@ -6298,6 +6367,53 @@ export type ProcessMergeQueuePayload = {
   results?: Maybe<Array<MergeQueueEntryResult>>;
   /** Whether the queue pass ran. */
   success: Scalars['Boolean']['output'];
+};
+
+/** Repositories a member could grant to the calling product. */
+export type ProductEligibleRepositoriesPayload = {
+  __typename?: 'ProductEligibleRepositoriesPayload';
+  error?: Maybe<Scalars['String']['output']>;
+  repositories: Array<ProductEligibleRepository>;
+};
+
+/** A repository a member administers, offered to a product. */
+export type ProductEligibleRepository = {
+  __typename?: 'ProductEligibleRepository';
+  defaultBranch: Scalars['String']['output'];
+  /** Whether the product already holds an active grant on it. */
+  granted: Scalars['Boolean']['output'];
+  landWhenChecksPass: Scalars['Boolean']['output'];
+  name: Scalars['String']['output'];
+  ownerUsername?: Maybe<Scalars['String']['output']>;
+  rowId: Scalars['UUID']['output'];
+  slug: Scalars['String']['output'];
+  visibility: Scalars['String']['output'];
+};
+
+/** A first-party product's access to a repository, granted by an administrator. */
+export type ProductRepositoryGrant = {
+  __typename?: 'ProductRepositoryGrant';
+  createdAt: Scalars['Datetime']['output'];
+  grantedByUsername?: Maybe<Scalars['String']['output']>;
+  /** Whether the product may merge its changes once every required check passes. */
+  landWhenChecksPass: Scalars['Boolean']['output'];
+  /** The product's name. */
+  productName: Scalars['String']['output'];
+  /** The product's service account handle. */
+  productUsername: Scalars['String']['output'];
+  /** Branches the product may push, as full-form ref globs. */
+  refPatterns: Array<Scalars['String']['output']>;
+  repositoryId: Scalars['UUID']['output'];
+  revokedAt?: Maybe<Scalars['Datetime']['output']>;
+  rowId: Scalars['UUID']['output'];
+  updatedAt: Scalars['Datetime']['output'];
+};
+
+/** Result of a product grant change. */
+export type ProductRepositoryGrantPayload = {
+  __typename?: 'ProductRepositoryGrantPayload';
+  error?: Maybe<Scalars['String']['output']>;
+  grant?: Maybe<ProductRepositoryGrant>;
 };
 
 export type Project = Node & {
@@ -7941,6 +8057,8 @@ export enum PullRequestOrderBy {
   PullRequestReviewsCountDesc = 'PULL_REQUEST_REVIEWS_COUNT_DESC',
   PullRequestReviewsDistinctCountBodyAsc = 'PULL_REQUEST_REVIEWS_DISTINCT_COUNT_BODY_ASC',
   PullRequestReviewsDistinctCountBodyDesc = 'PULL_REQUEST_REVIEWS_DISTINCT_COUNT_BODY_DESC',
+  PullRequestReviewsDistinctCountCommitShaAsc = 'PULL_REQUEST_REVIEWS_DISTINCT_COUNT_COMMIT_SHA_ASC',
+  PullRequestReviewsDistinctCountCommitShaDesc = 'PULL_REQUEST_REVIEWS_DISTINCT_COUNT_COMMIT_SHA_DESC',
   PullRequestReviewsDistinctCountCreatedAtAsc = 'PULL_REQUEST_REVIEWS_DISTINCT_COUNT_CREATED_AT_ASC',
   PullRequestReviewsDistinctCountCreatedAtDesc = 'PULL_REQUEST_REVIEWS_DISTINCT_COUNT_CREATED_AT_DESC',
   PullRequestReviewsDistinctCountPullRequestIdAsc = 'PULL_REQUEST_REVIEWS_DISTINCT_COUNT_PULL_REQUEST_ID_ASC',
@@ -7994,6 +8112,7 @@ export type PullRequestPatch = {
 export type PullRequestReview = Node & {
   __typename?: 'PullRequestReview';
   body?: Maybe<Scalars['String']['output']>;
+  commitSha?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['Datetime']['output'];
   /** A globally unique identifier. Can be used in various places throughout the system to identify this single value. */
   id: Scalars['ID']['output'];
@@ -8031,6 +8150,8 @@ export type PullRequestReviewAggregatesFilter = {
 export type PullRequestReviewCondition = {
   /** Checks for equality with the object’s `body` field. */
   body?: InputMaybe<Scalars['String']['input']>;
+  /** Checks for equality with the object’s `commitSha` field. */
+  commitSha?: InputMaybe<Scalars['String']['input']>;
   /** Checks for equality with the object’s `createdAt` field. */
   createdAt?: InputMaybe<Scalars['Datetime']['input']>;
   /** Checks for equality with the object’s `pullRequestId` field. */
@@ -8073,6 +8194,7 @@ export type PullRequestReviewConnectionGroupedAggregatesArgs = {
 
 export type PullRequestReviewDistinctCountAggregateFilter = {
   body?: InputMaybe<BigIntFilter>;
+  commitSha?: InputMaybe<BigIntFilter>;
   createdAt?: InputMaybe<BigIntFilter>;
   pullRequestId?: InputMaybe<BigIntFilter>;
   reviewerId?: InputMaybe<BigIntFilter>;
@@ -8086,6 +8208,8 @@ export type PullRequestReviewDistinctCountAggregates = {
   __typename?: 'PullRequestReviewDistinctCountAggregates';
   /** Distinct count of body across the matching connection */
   body?: Maybe<Scalars['BigInt']['output']>;
+  /** Distinct count of commitSha across the matching connection */
+  commitSha?: Maybe<Scalars['BigInt']['output']>;
   /** Distinct count of createdAt across the matching connection */
   createdAt?: Maybe<Scalars['BigInt']['output']>;
   /** Distinct count of pullRequestId across the matching connection */
@@ -8117,6 +8241,8 @@ export type PullRequestReviewFilter = {
   and?: InputMaybe<Array<PullRequestReviewFilter>>;
   /** Filter by the object’s `body` field. */
   body?: InputMaybe<StringFilter>;
+  /** Filter by the object’s `commitSha` field. */
+  commitSha?: InputMaybe<StringFilter>;
   /** Filter by the object’s `createdAt` field. */
   createdAt?: InputMaybe<DatetimeFilter>;
   /** Negates the expression. */
@@ -8144,6 +8270,7 @@ export type PullRequestReviewFilter = {
 /** Grouping methods for `PullRequestReview` for usage during aggregation. */
 export enum PullRequestReviewGroupBy {
   Body = 'BODY',
+  CommitSha = 'COMMIT_SHA',
   CreatedAt = 'CREATED_AT',
   CreatedAtTruncatedToDay = 'CREATED_AT_TRUNCATED_TO_DAY',
   CreatedAtTruncatedToHour = 'CREATED_AT_TRUNCATED_TO_HOUR',
@@ -8243,6 +8370,8 @@ export type PullRequestReviewInput = {
 export enum PullRequestReviewOrderBy {
   BodyAsc = 'BODY_ASC',
   BodyDesc = 'BODY_DESC',
+  CommitShaAsc = 'COMMIT_SHA_ASC',
+  CommitShaDesc = 'COMMIT_SHA_DESC',
   CreatedAtAsc = 'CREATED_AT_ASC',
   CreatedAtDesc = 'CREATED_AT_DESC',
   Natural = 'NATURAL',
@@ -8466,6 +8595,12 @@ export type Query = Node & {
    * alongside the polyrepo graph query.
    */
   polyrepoGraphAccess: Scalars['Boolean']['output'];
+  /**
+   * Repositories in a workspace that the member (token in the
+   * X-Arbor-Member-Token header) administers, for the calling first-party
+   * product to offer.
+   */
+  productEligibleRepositories?: Maybe<ProductEligibleRepositoriesPayload>;
   /** Get a single `Project`. */
   project?: Maybe<Project>;
   /** Reads a single `Project` using its globally unique `ID`. */
@@ -8520,6 +8655,11 @@ export type Query = Node & {
   repositoryCollaboratorById?: Maybe<RepositoryCollaborator>;
   /** Reads and enables pagination through a set of `RepositoryCollaborator`. */
   repositoryCollaborators?: Maybe<RepositoryCollaboratorConnection>;
+  /**
+   * The products holding an active grant on a repository. Only for its
+   * administrators; empty for anyone else.
+   */
+  repositoryProductGrants: Array<ProductRepositoryGrant>;
   /** Get a single `RepositoryRelationship`. */
   repositoryRelationship?: Maybe<RepositoryRelationship>;
   /** Reads a single `RepositoryRelationship` using its globally unique `ID`. */
@@ -8824,6 +8964,12 @@ export type QueryPersonalAccessTokensArgs = {
 
 
 /** The root query type which gives access points into the data universe. */
+export type QueryProductEligibleRepositoriesArgs = {
+  idpOrganizationId: Scalars['String']['input'];
+};
+
+
+/** The root query type which gives access points into the data universe. */
 export type QueryProjectArgs = {
   rowId: Scalars['UUID']['input'];
 };
@@ -8996,6 +9142,12 @@ export type QueryRepositoryCollaboratorsArgs = {
   last?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   orderBy?: InputMaybe<Array<RepositoryCollaboratorOrderBy>>;
+};
+
+
+/** The root query type which gives access points into the data universe. */
+export type QueryRepositoryProductGrantsArgs = {
+  repositoryId: Scalars['UUID']['input'];
 };
 
 
@@ -11435,6 +11587,21 @@ export type RepositoryToManyStackFilter = {
   none?: InputMaybe<StackFilter>;
   /** Some related `Stack` matches the filter criteria. All fields are combined with a logical ‘and.’ */
   some?: InputMaybe<StackFilter>;
+};
+
+export type RevokeProductRepositoryGrantInput = {
+  /**
+   * The grant to revoke. Required for a repository administrator; a product
+   * revokes its own grant on the repository.
+   */
+  grantId?: InputMaybe<Scalars['UUID']['input']>;
+  repositoryId: Scalars['UUID']['input'];
+};
+
+export type SetProductGrantLandingInput = {
+  enabled: Scalars['Boolean']['input'];
+  grantId: Scalars['UUID']['input'];
+  repositoryId: Scalars['UUID']['input'];
 };
 
 /** Input for closing or reopening a pull request. */
@@ -14213,6 +14380,8 @@ export enum UserOrderBy {
   ReviewedPullRequestReviewsCountDesc = 'REVIEWED_PULL_REQUEST_REVIEWS_COUNT_DESC',
   ReviewedPullRequestReviewsDistinctCountBodyAsc = 'REVIEWED_PULL_REQUEST_REVIEWS_DISTINCT_COUNT_BODY_ASC',
   ReviewedPullRequestReviewsDistinctCountBodyDesc = 'REVIEWED_PULL_REQUEST_REVIEWS_DISTINCT_COUNT_BODY_DESC',
+  ReviewedPullRequestReviewsDistinctCountCommitShaAsc = 'REVIEWED_PULL_REQUEST_REVIEWS_DISTINCT_COUNT_COMMIT_SHA_ASC',
+  ReviewedPullRequestReviewsDistinctCountCommitShaDesc = 'REVIEWED_PULL_REQUEST_REVIEWS_DISTINCT_COUNT_COMMIT_SHA_DESC',
   ReviewedPullRequestReviewsDistinctCountCreatedAtAsc = 'REVIEWED_PULL_REQUEST_REVIEWS_DISTINCT_COUNT_CREATED_AT_ASC',
   ReviewedPullRequestReviewsDistinctCountCreatedAtDesc = 'REVIEWED_PULL_REQUEST_REVIEWS_DISTINCT_COUNT_CREATED_AT_DESC',
   ReviewedPullRequestReviewsDistinctCountPullRequestIdAsc = 'REVIEWED_PULL_REQUEST_REVIEWS_DISTINCT_COUNT_PULL_REQUEST_ID_ASC',
@@ -14423,6 +14592,7 @@ export type VerificationCheck = Node & {
   /** Reads a single `Change` that is related to this `VerificationCheck`. */
   change?: Maybe<Change>;
   changeId: Scalars['UUID']['output'];
+  commitSha?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['Datetime']['output'];
   detailsUrl?: Maybe<Scalars['String']['output']>;
   /** A globally unique identifier. Can be used in various places throughout the system to identify this single value. */
@@ -14459,6 +14629,8 @@ export type VerificationCheckCondition = {
   category?: InputMaybe<Scalars['String']['input']>;
   /** Checks for equality with the object’s `changeId` field. */
   changeId?: InputMaybe<Scalars['UUID']['input']>;
+  /** Checks for equality with the object’s `commitSha` field. */
+  commitSha?: InputMaybe<Scalars['String']['input']>;
   /** Checks for equality with the object’s `createdAt` field. */
   createdAt?: InputMaybe<Scalars['Datetime']['input']>;
   /** Checks for equality with the object’s `detailsUrl` field. */
@@ -14504,6 +14676,7 @@ export type VerificationCheckConnectionGroupedAggregatesArgs = {
 export type VerificationCheckDistinctCountAggregateFilter = {
   category?: InputMaybe<BigIntFilter>;
   changeId?: InputMaybe<BigIntFilter>;
+  commitSha?: InputMaybe<BigIntFilter>;
   createdAt?: InputMaybe<BigIntFilter>;
   detailsUrl?: InputMaybe<BigIntFilter>;
   name?: InputMaybe<BigIntFilter>;
@@ -14520,6 +14693,8 @@ export type VerificationCheckDistinctCountAggregates = {
   category?: Maybe<Scalars['BigInt']['output']>;
   /** Distinct count of changeId across the matching connection */
   changeId?: Maybe<Scalars['BigInt']['output']>;
+  /** Distinct count of commitSha across the matching connection */
+  commitSha?: Maybe<Scalars['BigInt']['output']>;
   /** Distinct count of createdAt across the matching connection */
   createdAt?: Maybe<Scalars['BigInt']['output']>;
   /** Distinct count of detailsUrl across the matching connection */
@@ -14557,6 +14732,8 @@ export type VerificationCheckFilter = {
   change?: InputMaybe<ChangeFilter>;
   /** Filter by the object’s `changeId` field. */
   changeId?: InputMaybe<UuidFilter>;
+  /** Filter by the object’s `commitSha` field. */
+  commitSha?: InputMaybe<StringFilter>;
   /** Filter by the object’s `createdAt` field. */
   createdAt?: InputMaybe<DatetimeFilter>;
   /** Filter by the object’s `detailsUrl` field. */
@@ -14583,6 +14760,7 @@ export type VerificationCheckFilter = {
 export enum VerificationCheckGroupBy {
   Category = 'CATEGORY',
   ChangeId = 'CHANGE_ID',
+  CommitSha = 'COMMIT_SHA',
   CreatedAt = 'CREATED_AT',
   CreatedAtTruncatedToDay = 'CREATED_AT_TRUNCATED_TO_DAY',
   CreatedAtTruncatedToHour = 'CREATED_AT_TRUNCATED_TO_HOUR',
@@ -14660,6 +14838,7 @@ export type VerificationCheckHavingVarianceSampleInput = {
 export type VerificationCheckInput = {
   category?: InputMaybe<Scalars['String']['input']>;
   changeId: Scalars['UUID']['input'];
+  commitSha?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['Datetime']['input']>;
   detailsUrl?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
@@ -14676,6 +14855,8 @@ export enum VerificationCheckOrderBy {
   CategoryDesc = 'CATEGORY_DESC',
   ChangeIdAsc = 'CHANGE_ID_ASC',
   ChangeIdDesc = 'CHANGE_ID_DESC',
+  CommitShaAsc = 'COMMIT_SHA_ASC',
+  CommitShaDesc = 'COMMIT_SHA_DESC',
   CreatedAtAsc = 'CREATED_AT_ASC',
   CreatedAtDesc = 'CREATED_AT_DESC',
   DetailsUrlAsc = 'DETAILS_URL_ASC',
@@ -14700,6 +14881,7 @@ export enum VerificationCheckOrderBy {
 /** Represents an update to a `VerificationCheck`. Fields that are set will be updated. */
 export type VerificationCheckPatch = {
   category?: InputMaybe<Scalars['String']['input']>;
+  commitSha?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['Datetime']['input']>;
   detailsUrl?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
@@ -15177,6 +15359,23 @@ export type DeletePersonalAccessTokenMutationVariables = Exact<{
 
 export type DeletePersonalAccessTokenMutation = { deletePersonalAccessToken: { personalAccessToken: { rowId: string } | null } | null };
 
+export type RevokeProductRepositoryGrantMutationVariables = Exact<{
+  repositoryId: string;
+  grantId: string;
+}>;
+
+
+export type RevokeProductRepositoryGrantMutation = { revokeProductRepositoryGrant: { error: string | null, grant: { rowId: string } | null } | null };
+
+export type SetProductGrantLandingMutationVariables = Exact<{
+  repositoryId: string;
+  grantId: string;
+  enabled: boolean;
+}>;
+
+
+export type SetProductGrantLandingMutation = { setProductGrantLanding: { error: string | null, grant: { rowId: string, landWhenChecksPass: boolean } | null } | null };
+
 export type AddProjectRepositoryMutationVariables = Exact<{
   input: CreateProjectRepositoryInput;
 }>;
@@ -15345,6 +15544,13 @@ export type PersonalAccessTokensQueryVariables = Exact<{ [key: string]: never; }
 
 
 export type PersonalAccessTokensQuery = { personalAccessTokens: { nodes: Array<{ rowId: string, name: string, tokenPrefix: string, lastUsedAt: Date | null, expiresAt: Date | null, createdAt: Date, permission: string, personalAccessTokenRepositories: { totalCount: number, nodes: Array<{ refPatterns: Array<string | null> | null, pathPatterns: Array<string | null> | null, repository: { rowId: string, slug: string, owner: { username: string } | null } | null }> } }> } | null };
+
+export type RepositoryProductGrantsQueryVariables = Exact<{
+  repositoryId: string;
+}>;
+
+
+export type RepositoryProductGrantsQuery = { repositoryProductGrants: Array<{ rowId: string, productName: string, productUsername: string, refPatterns: Array<string>, landWhenChecksPass: boolean, grantedByUsername: string | null, createdAt: Date }> };
 
 export type CreateProjectMutationVariables = Exact<{
   input: CreateProjectInput;
@@ -15704,6 +15910,69 @@ useDeletePersonalAccessTokenMutation.getKey = () => ['DeletePersonalAccessToken'
 
 
 useDeletePersonalAccessTokenMutation.fetcher = (variables: DeletePersonalAccessTokenMutationVariables, options?: RequestInit['headers']) => graphqlFetch<DeletePersonalAccessTokenMutation, DeletePersonalAccessTokenMutationVariables>(DeletePersonalAccessTokenDocument, variables, options);
+
+export const RevokeProductRepositoryGrantDocument = new TypedDocumentString(`
+    mutation RevokeProductRepositoryGrant($repositoryId: UUID!, $grantId: UUID!) {
+  revokeProductRepositoryGrant(
+    input: {repositoryId: $repositoryId, grantId: $grantId}
+  ) {
+    grant {
+      rowId
+    }
+    error
+  }
+}
+    `);
+
+export const useRevokeProductRepositoryGrantMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<RevokeProductRepositoryGrantMutation, TError, RevokeProductRepositoryGrantMutationVariables, TContext>) => {
+    
+    return useMutation<RevokeProductRepositoryGrantMutation, TError, RevokeProductRepositoryGrantMutationVariables, TContext>(
+      {
+    mutationKey: ['RevokeProductRepositoryGrant'],
+    mutationFn: (variables?: RevokeProductRepositoryGrantMutationVariables) => graphqlFetch<RevokeProductRepositoryGrantMutation, RevokeProductRepositoryGrantMutationVariables>(RevokeProductRepositoryGrantDocument, variables)(),
+    ...options
+  }
+    )};
+
+useRevokeProductRepositoryGrantMutation.getKey = () => ['RevokeProductRepositoryGrant'];
+
+
+useRevokeProductRepositoryGrantMutation.fetcher = (variables: RevokeProductRepositoryGrantMutationVariables, options?: RequestInit['headers']) => graphqlFetch<RevokeProductRepositoryGrantMutation, RevokeProductRepositoryGrantMutationVariables>(RevokeProductRepositoryGrantDocument, variables, options);
+
+export const SetProductGrantLandingDocument = new TypedDocumentString(`
+    mutation SetProductGrantLanding($repositoryId: UUID!, $grantId: UUID!, $enabled: Boolean!) {
+  setProductGrantLanding(
+    input: {repositoryId: $repositoryId, grantId: $grantId, enabled: $enabled}
+  ) {
+    grant {
+      rowId
+      landWhenChecksPass
+    }
+    error
+  }
+}
+    `);
+
+export const useSetProductGrantLandingMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<SetProductGrantLandingMutation, TError, SetProductGrantLandingMutationVariables, TContext>) => {
+    
+    return useMutation<SetProductGrantLandingMutation, TError, SetProductGrantLandingMutationVariables, TContext>(
+      {
+    mutationKey: ['SetProductGrantLanding'],
+    mutationFn: (variables?: SetProductGrantLandingMutationVariables) => graphqlFetch<SetProductGrantLandingMutation, SetProductGrantLandingMutationVariables>(SetProductGrantLandingDocument, variables)(),
+    ...options
+  }
+    )};
+
+useSetProductGrantLandingMutation.getKey = () => ['SetProductGrantLanding'];
+
+
+useSetProductGrantLandingMutation.fetcher = (variables: SetProductGrantLandingMutationVariables, options?: RequestInit['headers']) => graphqlFetch<SetProductGrantLandingMutation, SetProductGrantLandingMutationVariables>(SetProductGrantLandingDocument, variables, options);
 
 export const AddProjectRepositoryDocument = new TypedDocumentString(`
     mutation AddProjectRepository($input: CreateProjectRepositoryInput!) {
@@ -16957,6 +17226,101 @@ useSuspenseInfinitePersonalAccessTokensQuery.getKey = (variables?: PersonalAcces
 
 
 usePersonalAccessTokensQuery.fetcher = (variables?: PersonalAccessTokensQueryVariables, options?: RequestInit['headers']) => graphqlFetch<PersonalAccessTokensQuery, PersonalAccessTokensQueryVariables>(PersonalAccessTokensDocument, variables, options);
+
+export const RepositoryProductGrantsDocument = new TypedDocumentString(`
+    query RepositoryProductGrants($repositoryId: UUID!) {
+  repositoryProductGrants(repositoryId: $repositoryId) {
+    rowId
+    productName
+    productUsername
+    refPatterns
+    landWhenChecksPass
+    grantedByUsername
+    createdAt
+  }
+}
+    `);
+
+export const useRepositoryProductGrantsQuery = <
+      TData = RepositoryProductGrantsQuery,
+      TError = unknown
+    >(
+      variables: RepositoryProductGrantsQueryVariables,
+      options?: Omit<UseQueryOptions<RepositoryProductGrantsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<RepositoryProductGrantsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<RepositoryProductGrantsQuery, TError, TData>(
+      {
+    queryKey: ['RepositoryProductGrants', variables],
+    queryFn: graphqlFetch<RepositoryProductGrantsQuery, RepositoryProductGrantsQueryVariables>(RepositoryProductGrantsDocument, variables),
+    ...options
+  }
+    )};
+
+useRepositoryProductGrantsQuery.getKey = (variables: RepositoryProductGrantsQueryVariables) => ['RepositoryProductGrants', variables];
+
+export const useSuspenseRepositoryProductGrantsQuery = <
+      TData = RepositoryProductGrantsQuery,
+      TError = unknown
+    >(
+      variables: RepositoryProductGrantsQueryVariables,
+      options?: Omit<UseSuspenseQueryOptions<RepositoryProductGrantsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseSuspenseQueryOptions<RepositoryProductGrantsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useSuspenseQuery<RepositoryProductGrantsQuery, TError, TData>(
+      {
+    queryKey: ['RepositoryProductGrants', variables],
+    queryFn: graphqlFetch<RepositoryProductGrantsQuery, RepositoryProductGrantsQueryVariables>(RepositoryProductGrantsDocument, variables),
+    ...options
+  }
+    )};
+
+useSuspenseRepositoryProductGrantsQuery.getKey = (variables: RepositoryProductGrantsQueryVariables) => ['RepositoryProductGrants', variables];
+
+export const useInfiniteRepositoryProductGrantsQuery = <
+      TData = InfiniteData<RepositoryProductGrantsQuery>,
+      TError = unknown
+    >(
+      variables: RepositoryProductGrantsQueryVariables,
+      options: Omit<UseInfiniteQueryOptions<RepositoryProductGrantsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseInfiniteQueryOptions<RepositoryProductGrantsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useInfiniteQuery<RepositoryProductGrantsQuery, TError, TData>(
+      (() => {
+    const { queryKey: optionsQueryKey, ...restOptions } = options;
+    return {
+      queryKey: optionsQueryKey ?? ['RepositoryProductGrants.infinite', variables],
+      queryFn: (metaData) => graphqlFetch<RepositoryProductGrantsQuery, RepositoryProductGrantsQueryVariables>(RepositoryProductGrantsDocument, {...variables, ...(metaData.pageParam ?? {})})(),
+      ...restOptions
+    }
+  })()
+    )};
+
+useInfiniteRepositoryProductGrantsQuery.getKey = (variables: RepositoryProductGrantsQueryVariables) => ['RepositoryProductGrants.infinite', variables];
+
+export const useSuspenseInfiniteRepositoryProductGrantsQuery = <
+      TData = InfiniteData<RepositoryProductGrantsQuery>,
+      TError = unknown
+    >(
+      variables: RepositoryProductGrantsQueryVariables,
+      options: Omit<UseSuspenseInfiniteQueryOptions<RepositoryProductGrantsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseSuspenseInfiniteQueryOptions<RepositoryProductGrantsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useSuspenseInfiniteQuery<RepositoryProductGrantsQuery, TError, TData>(
+      (() => {
+    const { queryKey: optionsQueryKey, ...restOptions } = options;
+    return {
+      queryKey: optionsQueryKey ?? ['RepositoryProductGrants.infinite', variables],
+      queryFn: (metaData) => graphqlFetch<RepositoryProductGrantsQuery, RepositoryProductGrantsQueryVariables>(RepositoryProductGrantsDocument, {...variables, ...(metaData.pageParam ?? {})})(),
+      ...restOptions
+    }
+  })()
+    )};
+
+useSuspenseInfiniteRepositoryProductGrantsQuery.getKey = (variables: RepositoryProductGrantsQueryVariables) => ['RepositoryProductGrants.infinite', variables];
+
+
+useRepositoryProductGrantsQuery.fetcher = (variables: RepositoryProductGrantsQueryVariables, options?: RequestInit['headers']) => graphqlFetch<RepositoryProductGrantsQuery, RepositoryProductGrantsQueryVariables>(RepositoryProductGrantsDocument, variables, options);
 
 export const CreateProjectDocument = new TypedDocumentString(`
     mutation CreateProject($input: CreateProjectInput!) {
