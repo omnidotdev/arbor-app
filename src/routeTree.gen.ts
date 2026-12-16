@@ -9,7 +9,9 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SigninRouteImport } from './routes/signin'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as BetaTermsRouteImport } from './routes/beta-terms'
 import { Route as ApplyRouteImport } from './routes/apply'
@@ -41,9 +43,19 @@ import { Route as AppAtChar123workspaceSlugChar125RepoSlugPullsNumberRouteImport
 import { Route as AppAtChar123workspaceSlugChar125RepoSlugCommitOidRouteImport } from './routes/_app/@{$workspaceSlug}/$repoSlug/commit.$oid'
 import { Route as ApiRawOwnerRepoOidSplatRouteImport } from './routes/api/raw/$owner.$repo.$oid.$'
 
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SigninRoute = SigninRouteImport.update({
   id: '/signin',
   path: '/signin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -216,7 +228,9 @@ export interface FileRoutesByFullPath {
   '/apply': typeof ApplyRoute
   '/beta-terms': typeof BetaTermsRoute
   '/pricing': typeof PricingRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/signin': typeof SigninRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/@{$workspaceSlug}': typeof AppAtChar123workspaceSlugChar125RouteWithChildren
   '/graph': typeof AppGraphRoute
   '/api/healthz': typeof ApiHealthzRoute
@@ -248,7 +262,9 @@ export interface FileRoutesByTo {
   '/apply': typeof ApplyRoute
   '/beta-terms': typeof BetaTermsRoute
   '/pricing': typeof PricingRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/signin': typeof SigninRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/graph': typeof AppGraphRoute
   '/api/healthz': typeof ApiHealthzRoute
   '/settings/agents': typeof AppSettingsAgentsRoute
@@ -280,7 +296,9 @@ export interface FileRoutesById {
   '/apply': typeof ApplyRoute
   '/beta-terms': typeof BetaTermsRoute
   '/pricing': typeof PricingRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/signin': typeof SigninRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_app/@{$workspaceSlug}': typeof AppAtChar123workspaceSlugChar125RouteWithChildren
   '/_app/graph': typeof AppGraphRoute
   '/api/healthz': typeof ApiHealthzRoute
@@ -314,7 +332,9 @@ export interface FileRouteTypes {
     | '/apply'
     | '/beta-terms'
     | '/pricing'
+    | '/robots.txt'
     | '/signin'
+    | '/sitemap.xml'
     | '/@{$workspaceSlug}'
     | '/graph'
     | '/api/healthz'
@@ -346,7 +366,9 @@ export interface FileRouteTypes {
     | '/apply'
     | '/beta-terms'
     | '/pricing'
+    | '/robots.txt'
     | '/signin'
+    | '/sitemap.xml'
     | '/graph'
     | '/api/healthz'
     | '/settings/agents'
@@ -377,7 +399,9 @@ export interface FileRouteTypes {
     | '/apply'
     | '/beta-terms'
     | '/pricing'
+    | '/robots.txt'
     | '/signin'
+    | '/sitemap.xml'
     | '/_app/@{$workspaceSlug}'
     | '/_app/graph'
     | '/api/healthz'
@@ -411,7 +435,9 @@ export interface RootRouteChildren {
   ApplyRoute: typeof ApplyRoute
   BetaTermsRoute: typeof BetaTermsRoute
   PricingRoute: typeof PricingRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SigninRoute: typeof SigninRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiHealthzRoute: typeof ApiHealthzRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiOgRepoOwnerRepoRoute: typeof ApiOgRepoOwnerRepoRoute
@@ -420,11 +446,25 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signin': {
       id: '/signin'
       path: '/signin'
       fullPath: '/signin'
       preLoaderRoute: typeof SigninRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -735,7 +775,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApplyRoute: ApplyRoute,
   BetaTermsRoute: BetaTermsRoute,
   PricingRoute: PricingRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SigninRoute: SigninRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiHealthzRoute: ApiHealthzRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiOgRepoOwnerRepoRoute: ApiOgRepoOwnerRepoRoute,
