@@ -1416,6 +1416,8 @@ export enum ChangeOrderBy {
   VerificationChecksDistinctCountCategoryDesc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_CATEGORY_DESC',
   VerificationChecksDistinctCountChangeIdAsc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_CHANGE_ID_ASC',
   VerificationChecksDistinctCountChangeIdDesc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_CHANGE_ID_DESC',
+  VerificationChecksDistinctCountCommitShaAsc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_COMMIT_SHA_ASC',
+  VerificationChecksDistinctCountCommitShaDesc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_COMMIT_SHA_DESC',
   VerificationChecksDistinctCountCreatedAtAsc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_CREATED_AT_ASC',
   VerificationChecksDistinctCountCreatedAtDesc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_CREATED_AT_DESC',
   VerificationChecksDistinctCountDetailsUrlAsc = 'VERIFICATION_CHECKS_DISTINCT_COUNT_DETAILS_URL_ASC',
@@ -4353,8 +4355,8 @@ export type Mutation = {
    */
   revokeProductRepositoryGrant?: Maybe<ProductRepositoryGrantPayload>;
   /**
-   * Let the calling product merge its changes once every required check
-   * passes, or stop it, for a member who administers the repository.
+   * Let a connected product merge its own changes once every required check
+   * passes, or stop it. Only a repository administrator, signed in.
    */
   setProductGrantLanding?: Maybe<ProductRepositoryGrantPayload>;
   /**
@@ -8055,6 +8057,8 @@ export enum PullRequestOrderBy {
   PullRequestReviewsCountDesc = 'PULL_REQUEST_REVIEWS_COUNT_DESC',
   PullRequestReviewsDistinctCountBodyAsc = 'PULL_REQUEST_REVIEWS_DISTINCT_COUNT_BODY_ASC',
   PullRequestReviewsDistinctCountBodyDesc = 'PULL_REQUEST_REVIEWS_DISTINCT_COUNT_BODY_DESC',
+  PullRequestReviewsDistinctCountCommitShaAsc = 'PULL_REQUEST_REVIEWS_DISTINCT_COUNT_COMMIT_SHA_ASC',
+  PullRequestReviewsDistinctCountCommitShaDesc = 'PULL_REQUEST_REVIEWS_DISTINCT_COUNT_COMMIT_SHA_DESC',
   PullRequestReviewsDistinctCountCreatedAtAsc = 'PULL_REQUEST_REVIEWS_DISTINCT_COUNT_CREATED_AT_ASC',
   PullRequestReviewsDistinctCountCreatedAtDesc = 'PULL_REQUEST_REVIEWS_DISTINCT_COUNT_CREATED_AT_DESC',
   PullRequestReviewsDistinctCountPullRequestIdAsc = 'PULL_REQUEST_REVIEWS_DISTINCT_COUNT_PULL_REQUEST_ID_ASC',
@@ -8108,6 +8112,7 @@ export type PullRequestPatch = {
 export type PullRequestReview = Node & {
   __typename?: 'PullRequestReview';
   body?: Maybe<Scalars['String']['output']>;
+  commitSha?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['Datetime']['output'];
   /** A globally unique identifier. Can be used in various places throughout the system to identify this single value. */
   id: Scalars['ID']['output'];
@@ -8145,6 +8150,8 @@ export type PullRequestReviewAggregatesFilter = {
 export type PullRequestReviewCondition = {
   /** Checks for equality with the object’s `body` field. */
   body?: InputMaybe<Scalars['String']['input']>;
+  /** Checks for equality with the object’s `commitSha` field. */
+  commitSha?: InputMaybe<Scalars['String']['input']>;
   /** Checks for equality with the object’s `createdAt` field. */
   createdAt?: InputMaybe<Scalars['Datetime']['input']>;
   /** Checks for equality with the object’s `pullRequestId` field. */
@@ -8187,6 +8194,7 @@ export type PullRequestReviewConnectionGroupedAggregatesArgs = {
 
 export type PullRequestReviewDistinctCountAggregateFilter = {
   body?: InputMaybe<BigIntFilter>;
+  commitSha?: InputMaybe<BigIntFilter>;
   createdAt?: InputMaybe<BigIntFilter>;
   pullRequestId?: InputMaybe<BigIntFilter>;
   reviewerId?: InputMaybe<BigIntFilter>;
@@ -8200,6 +8208,8 @@ export type PullRequestReviewDistinctCountAggregates = {
   __typename?: 'PullRequestReviewDistinctCountAggregates';
   /** Distinct count of body across the matching connection */
   body?: Maybe<Scalars['BigInt']['output']>;
+  /** Distinct count of commitSha across the matching connection */
+  commitSha?: Maybe<Scalars['BigInt']['output']>;
   /** Distinct count of createdAt across the matching connection */
   createdAt?: Maybe<Scalars['BigInt']['output']>;
   /** Distinct count of pullRequestId across the matching connection */
@@ -8231,6 +8241,8 @@ export type PullRequestReviewFilter = {
   and?: InputMaybe<Array<PullRequestReviewFilter>>;
   /** Filter by the object’s `body` field. */
   body?: InputMaybe<StringFilter>;
+  /** Filter by the object’s `commitSha` field. */
+  commitSha?: InputMaybe<StringFilter>;
   /** Filter by the object’s `createdAt` field. */
   createdAt?: InputMaybe<DatetimeFilter>;
   /** Negates the expression. */
@@ -8258,6 +8270,7 @@ export type PullRequestReviewFilter = {
 /** Grouping methods for `PullRequestReview` for usage during aggregation. */
 export enum PullRequestReviewGroupBy {
   Body = 'BODY',
+  CommitSha = 'COMMIT_SHA',
   CreatedAt = 'CREATED_AT',
   CreatedAtTruncatedToDay = 'CREATED_AT_TRUNCATED_TO_DAY',
   CreatedAtTruncatedToHour = 'CREATED_AT_TRUNCATED_TO_HOUR',
@@ -8357,6 +8370,8 @@ export type PullRequestReviewInput = {
 export enum PullRequestReviewOrderBy {
   BodyAsc = 'BODY_ASC',
   BodyDesc = 'BODY_DESC',
+  CommitShaAsc = 'COMMIT_SHA_ASC',
+  CommitShaDesc = 'COMMIT_SHA_DESC',
   CreatedAtAsc = 'CREATED_AT_ASC',
   CreatedAtDesc = 'CREATED_AT_DESC',
   Natural = 'NATURAL',
@@ -11585,6 +11600,7 @@ export type RevokeProductRepositoryGrantInput = {
 
 export type SetProductGrantLandingInput = {
   enabled: Scalars['Boolean']['input'];
+  grantId: Scalars['UUID']['input'];
   repositoryId: Scalars['UUID']['input'];
 };
 
@@ -14364,6 +14380,8 @@ export enum UserOrderBy {
   ReviewedPullRequestReviewsCountDesc = 'REVIEWED_PULL_REQUEST_REVIEWS_COUNT_DESC',
   ReviewedPullRequestReviewsDistinctCountBodyAsc = 'REVIEWED_PULL_REQUEST_REVIEWS_DISTINCT_COUNT_BODY_ASC',
   ReviewedPullRequestReviewsDistinctCountBodyDesc = 'REVIEWED_PULL_REQUEST_REVIEWS_DISTINCT_COUNT_BODY_DESC',
+  ReviewedPullRequestReviewsDistinctCountCommitShaAsc = 'REVIEWED_PULL_REQUEST_REVIEWS_DISTINCT_COUNT_COMMIT_SHA_ASC',
+  ReviewedPullRequestReviewsDistinctCountCommitShaDesc = 'REVIEWED_PULL_REQUEST_REVIEWS_DISTINCT_COUNT_COMMIT_SHA_DESC',
   ReviewedPullRequestReviewsDistinctCountCreatedAtAsc = 'REVIEWED_PULL_REQUEST_REVIEWS_DISTINCT_COUNT_CREATED_AT_ASC',
   ReviewedPullRequestReviewsDistinctCountCreatedAtDesc = 'REVIEWED_PULL_REQUEST_REVIEWS_DISTINCT_COUNT_CREATED_AT_DESC',
   ReviewedPullRequestReviewsDistinctCountPullRequestIdAsc = 'REVIEWED_PULL_REQUEST_REVIEWS_DISTINCT_COUNT_PULL_REQUEST_ID_ASC',
@@ -14574,6 +14592,7 @@ export type VerificationCheck = Node & {
   /** Reads a single `Change` that is related to this `VerificationCheck`. */
   change?: Maybe<Change>;
   changeId: Scalars['UUID']['output'];
+  commitSha?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['Datetime']['output'];
   detailsUrl?: Maybe<Scalars['String']['output']>;
   /** A globally unique identifier. Can be used in various places throughout the system to identify this single value. */
@@ -14610,6 +14629,8 @@ export type VerificationCheckCondition = {
   category?: InputMaybe<Scalars['String']['input']>;
   /** Checks for equality with the object’s `changeId` field. */
   changeId?: InputMaybe<Scalars['UUID']['input']>;
+  /** Checks for equality with the object’s `commitSha` field. */
+  commitSha?: InputMaybe<Scalars['String']['input']>;
   /** Checks for equality with the object’s `createdAt` field. */
   createdAt?: InputMaybe<Scalars['Datetime']['input']>;
   /** Checks for equality with the object’s `detailsUrl` field. */
@@ -14655,6 +14676,7 @@ export type VerificationCheckConnectionGroupedAggregatesArgs = {
 export type VerificationCheckDistinctCountAggregateFilter = {
   category?: InputMaybe<BigIntFilter>;
   changeId?: InputMaybe<BigIntFilter>;
+  commitSha?: InputMaybe<BigIntFilter>;
   createdAt?: InputMaybe<BigIntFilter>;
   detailsUrl?: InputMaybe<BigIntFilter>;
   name?: InputMaybe<BigIntFilter>;
@@ -14671,6 +14693,8 @@ export type VerificationCheckDistinctCountAggregates = {
   category?: Maybe<Scalars['BigInt']['output']>;
   /** Distinct count of changeId across the matching connection */
   changeId?: Maybe<Scalars['BigInt']['output']>;
+  /** Distinct count of commitSha across the matching connection */
+  commitSha?: Maybe<Scalars['BigInt']['output']>;
   /** Distinct count of createdAt across the matching connection */
   createdAt?: Maybe<Scalars['BigInt']['output']>;
   /** Distinct count of detailsUrl across the matching connection */
@@ -14708,6 +14732,8 @@ export type VerificationCheckFilter = {
   change?: InputMaybe<ChangeFilter>;
   /** Filter by the object’s `changeId` field. */
   changeId?: InputMaybe<UuidFilter>;
+  /** Filter by the object’s `commitSha` field. */
+  commitSha?: InputMaybe<StringFilter>;
   /** Filter by the object’s `createdAt` field. */
   createdAt?: InputMaybe<DatetimeFilter>;
   /** Filter by the object’s `detailsUrl` field. */
@@ -14734,6 +14760,7 @@ export type VerificationCheckFilter = {
 export enum VerificationCheckGroupBy {
   Category = 'CATEGORY',
   ChangeId = 'CHANGE_ID',
+  CommitSha = 'COMMIT_SHA',
   CreatedAt = 'CREATED_AT',
   CreatedAtTruncatedToDay = 'CREATED_AT_TRUNCATED_TO_DAY',
   CreatedAtTruncatedToHour = 'CREATED_AT_TRUNCATED_TO_HOUR',
@@ -14811,6 +14838,7 @@ export type VerificationCheckHavingVarianceSampleInput = {
 export type VerificationCheckInput = {
   category?: InputMaybe<Scalars['String']['input']>;
   changeId: Scalars['UUID']['input'];
+  commitSha?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['Datetime']['input']>;
   detailsUrl?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
@@ -14827,6 +14855,8 @@ export enum VerificationCheckOrderBy {
   CategoryDesc = 'CATEGORY_DESC',
   ChangeIdAsc = 'CHANGE_ID_ASC',
   ChangeIdDesc = 'CHANGE_ID_DESC',
+  CommitShaAsc = 'COMMIT_SHA_ASC',
+  CommitShaDesc = 'COMMIT_SHA_DESC',
   CreatedAtAsc = 'CREATED_AT_ASC',
   CreatedAtDesc = 'CREATED_AT_DESC',
   DetailsUrlAsc = 'DETAILS_URL_ASC',
@@ -14851,6 +14881,7 @@ export enum VerificationCheckOrderBy {
 /** Represents an update to a `VerificationCheck`. Fields that are set will be updated. */
 export type VerificationCheckPatch = {
   category?: InputMaybe<Scalars['String']['input']>;
+  commitSha?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['Datetime']['input']>;
   detailsUrl?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
@@ -15336,6 +15367,15 @@ export type RevokeProductRepositoryGrantMutationVariables = Exact<{
 
 export type RevokeProductRepositoryGrantMutation = { revokeProductRepositoryGrant: { error: string | null, grant: { rowId: string } | null } | null };
 
+export type SetProductGrantLandingMutationVariables = Exact<{
+  repositoryId: string;
+  grantId: string;
+  enabled: boolean;
+}>;
+
+
+export type SetProductGrantLandingMutation = { setProductGrantLanding: { error: string | null, grant: { rowId: string, landWhenChecksPass: boolean } | null } | null };
+
 export type AddProjectRepositoryMutationVariables = Exact<{
   input: CreateProjectRepositoryInput;
 }>;
@@ -15764,6 +15804,19 @@ export const RevokeProductRepositoryGrantDocument = gql`
   ) {
     grant {
       rowId
+    }
+    error
+  }
+}
+    `;
+export const SetProductGrantLandingDocument = gql`
+    mutation SetProductGrantLanding($repositoryId: UUID!, $grantId: UUID!, $enabled: Boolean!) {
+  setProductGrantLanding(
+    input: {repositoryId: $repositoryId, grantId: $grantId, enabled: $enabled}
+  ) {
+    grant {
+      rowId
+      landWhenChecksPass
     }
     error
   }
@@ -16924,6 +16977,9 @@ export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = 
     },
     RevokeProductRepositoryGrant(variables: RevokeProductRepositoryGrantMutationVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<RevokeProductRepositoryGrantMutation> {
       return withWrapper((wrappedRequestHeaders) => client.request<RevokeProductRepositoryGrantMutation>({ document: RevokeProductRepositoryGrantDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'RevokeProductRepositoryGrant', 'mutation', variables);
+    },
+    SetProductGrantLanding(variables: SetProductGrantLandingMutationVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<SetProductGrantLandingMutation> {
+      return withWrapper((wrappedRequestHeaders) => client.request<SetProductGrantLandingMutation>({ document: SetProductGrantLandingDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'SetProductGrantLanding', 'mutation', variables);
     },
     AddProjectRepository(variables: AddProjectRepositoryMutationVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<AddProjectRepositoryMutation> {
       return withWrapper((wrappedRequestHeaders) => client.request<AddProjectRepositoryMutation>({ document: AddProjectRepositoryDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'AddProjectRepository', 'mutation', variables);

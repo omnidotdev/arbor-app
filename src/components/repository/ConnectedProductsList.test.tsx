@@ -158,4 +158,93 @@ describe("ConnectedProductsList", () => {
       ).toBe("closed"),
     );
   });
+
+  test("turns merging on only after a confirmation that says what it allows", async () => {
+    const onSetLanding = mock((_grantId: string, _enabled: boolean) => {});
+    const off = { ...halcyon, landWhenChecksPass: false };
+    const { rerender } = tl.render(
+      <mod.ConnectedProductsList
+        grants={[off]}
+        onRevoke={() => {}}
+        onSetLanding={onSetLanding}
+      />,
+    );
+
+    tl.fireEvent.click(body().getByText("Turn on merging"));
+    expect(onSetLanding).not.toHaveBeenCalled();
+
+    const dialog = await body().findByRole("alertdialog");
+    const copy = mod.landingConfirmation("Halcyon");
+    expect(copy.title).toBe("Let Halcyon merge its own pull requests?");
+    expect(body().getByText(copy.title)).toBeTruthy();
+    expect(dialog.textContent).toContain(
+      "without waiting for a person to merge them",
+    );
+
+    // the confirm is not styled as destructive
+    const confirm = tl
+      .within(dialog)
+      .getAllByText("Turn on merging")
+      .map((el) => el.closest("button"))
+      .find((button) => button && !button.className.includes("bg-destructive"));
+    expect(confirm).toBeTruthy();
+    tl.fireEvent.click(confirm as HTMLButtonElement);
+    expect(onSetLanding).toHaveBeenCalledWith("grant-1", true);
+
+    // closes once merging is on
+    rerender(
+      <mod.ConnectedProductsList
+        grants={[halcyon]}
+        onRevoke={() => {}}
+        onSetLanding={onSetLanding}
+      />,
+    );
+    await tl.waitFor(() =>
+      expect(
+        document.body
+          .querySelector('[role="alertdialog"]')
+          ?.getAttribute("data-state") ?? "closed",
+      ).toBe("closed"),
+    );
+  });
+
+  test("turns merging off at once", () => {
+    const onSetLanding = mock((_grantId: string, _enabled: boolean) => {});
+    tl.render(
+      <mod.ConnectedProductsList
+        grants={[halcyon]}
+        onRevoke={() => {}}
+        onSetLanding={onSetLanding}
+      />,
+    );
+
+    tl.fireEvent.click(body().getByText("Turn off merging"));
+    expect(onSetLanding).toHaveBeenCalledWith("grant-1", false);
+    expect(body().queryByRole("alertdialog")).toBeNull();
+  });
+
+  test("shows a failed merging change in the confirmation", async () => {
+    const off = { ...halcyon, landWhenChecksPass: false };
+    const { rerender } = tl.render(
+      <mod.ConnectedProductsList
+        grants={[off]}
+        onRevoke={() => {}}
+        onSetLanding={() => {}}
+      />,
+    );
+    tl.fireEvent.click(body().getByText("Turn on merging"));
+    await body().findByRole("alertdialog");
+
+    rerender(
+      <mod.ConnectedProductsList
+        grants={[off]}
+        onRevoke={() => {}}
+        onSetLanding={() => {}}
+        landingError="Unable to change merging. Please try again."
+      />,
+    );
+    expect(body().getByRole("alert").textContent).toBe(
+      "Unable to change merging. Please try again.",
+    );
+  });
 });
