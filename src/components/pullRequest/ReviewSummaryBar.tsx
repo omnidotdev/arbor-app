@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { personName } from "./personLabel";
 import { formatTimestamp, reviewStateMeta } from "./reviewTypes";
 
 import type { PullRequestReview, ReviewState } from "./reviewTypes";
@@ -91,7 +92,7 @@ export function ReviewSummaryBar({
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">
-                    {review.reviewer?.username ?? "Unknown"}
+                    {personName(review.reviewer)}
                   </span>
                   <span
                     className={cn(
