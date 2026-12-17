@@ -15,6 +15,7 @@ mutation CreatePullRequestComment($input: CreatePullRequestCommentInput!) {
       updatedAt
       author {
         rowId
+        name
         username
         avatarUrl
       }

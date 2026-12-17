@@ -25,6 +25,7 @@ query PullRequestConversation($pullRequestId: UUID!) {
       updatedAt
       author {
         rowId
+        name
         username
         avatarUrl
       }
@@ -47,6 +48,7 @@ query PullRequestConversation($pullRequestId: UUID!) {
       updatedAt
       reviewer {
         rowId
+        name
         username
         avatarUrl
       }

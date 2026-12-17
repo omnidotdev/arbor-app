@@ -3673,6 +3673,11 @@ export type MergeBatchToManyMergeQueueEntryFilter = {
 export type MergeChangeInput = {
   /** The change ID to merge. */
   changeId: Scalars['UUID']['input'];
+  /**
+   * The commit checked before merging. When given, the change merges only
+   * if it still points at this commit, otherwise nothing lands.
+   */
+  expectedCommitSha?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Payload for the mergeChange mutation. */
@@ -15402,7 +15407,7 @@ export type CreatePullRequestCommentMutationVariables = Exact<{
 }>;
 
 
-export type CreatePullRequestCommentMutation = { createPullRequestComment: { pullRequestComment: { id: string, rowId: string, pullRequestId: string, authorId: string, body: string, path: string | null, line: number | null, side: string | null, commitSha: string | null, replyToId: string | null, createdAt: Date, updatedAt: Date, author: { rowId: string, username: string, avatarUrl: string | null } | null } | null } | null };
+export type CreatePullRequestCommentMutation = { createPullRequestComment: { pullRequestComment: { id: string, rowId: string, pullRequestId: string, authorId: string, body: string, path: string | null, line: number | null, side: string | null, commitSha: string | null, replyToId: string | null, createdAt: Date, updatedAt: Date, author: { rowId: string, name: string, username: string, avatarUrl: string | null } | null } | null } | null };
 
 export type CreatePullRequestReviewMutationVariables = Exact<{
   input: CreatePullRequestReviewInput;
@@ -15588,7 +15593,7 @@ export type PullRequestConversationQueryVariables = Exact<{
 }>;
 
 
-export type PullRequestConversationQuery = { pullRequestComments: { nodes: Array<{ id: string, rowId: string, pullRequestId: string, authorId: string, body: string, path: string | null, line: number | null, side: string | null, commitSha: string | null, replyToId: string | null, createdAt: Date, updatedAt: Date, author: { rowId: string, username: string, avatarUrl: string | null } | null }> } | null, pullRequestReviews: { nodes: Array<{ id: string, rowId: string, pullRequestId: string, reviewerId: string, state: string, body: string | null, submittedAt: Date | null, createdAt: Date, updatedAt: Date, reviewer: { rowId: string, username: string, avatarUrl: string | null } | null }> } | null };
+export type PullRequestConversationQuery = { pullRequestComments: { nodes: Array<{ id: string, rowId: string, pullRequestId: string, authorId: string, body: string, path: string | null, line: number | null, side: string | null, commitSha: string | null, replyToId: string | null, createdAt: Date, updatedAt: Date, author: { rowId: string, name: string, username: string, avatarUrl: string | null } | null }> } | null, pullRequestReviews: { nodes: Array<{ id: string, rowId: string, pullRequestId: string, reviewerId: string, state: string, body: string | null, submittedAt: Date | null, createdAt: Date, updatedAt: Date, reviewer: { rowId: string, name: string, username: string, avatarUrl: string | null } | null }> } | null };
 
 export type PullRequestFileDiffQueryVariables = Exact<{
   ownerSlug: string;
@@ -15868,6 +15873,7 @@ export const CreatePullRequestCommentDocument = gql`
       updatedAt
       author {
         rowId
+        name
         username
         avatarUrl
       }
@@ -16440,6 +16446,7 @@ export const PullRequestConversationDocument = gql`
       updatedAt
       author {
         rowId
+        name
         username
         avatarUrl
       }
@@ -16462,6 +16469,7 @@ export const PullRequestConversationDocument = gql`
       updatedAt
       reviewer {
         rowId
+        name
         username
         avatarUrl
       }

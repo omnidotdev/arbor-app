@@ -9,6 +9,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { CommentComposer } from "./CommentComposer";
+import { initialsFor, personName } from "./personLabel";
 import { formatTimestamp } from "./reviewTypes";
 
 import type {
@@ -23,10 +24,6 @@ interface CommentThreadProps {
   /** Optional human label for the anchored location, e.g. "line 42". */
   anchorLabel?: string;
 }
-
-/** Two-letter avatar fallback from a username. */
-const initialsFor = (username: string) =>
-  username.slice(0, 2).toUpperCase() || "?";
 
 /**
  * A single comment thread: the root comment, its replies and a reply composer.
@@ -113,7 +110,7 @@ function CommentItem({ comment, actions, isReply }: CommentItemProps) {
   const isOwn = Boolean(
     actions.currentUserId && comment.authorId === actions.currentUserId,
   );
-  const username = comment.author?.username ?? "Unknown";
+  const authorName = personName(comment.author);
   const edited =
     new Date(comment.updatedAt).getTime() -
       new Date(comment.createdAt).getTime() >
@@ -141,13 +138,13 @@ function CommentItem({ comment, actions, isReply }: CommentItemProps) {
           <AvatarImage src={comment.author.avatarUrl} alt="" />
         ) : null}
         <AvatarFallback className="text-xs">
-          {initialsFor(username)}
+          {initialsFor(authorName)}
         </AvatarFallback>
       </AvatarRoot>
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 text-sm">
-          <span className="font-medium">{username}</span>
+          <span className="font-medium">{authorName}</span>
           <span className="text-muted-foreground text-xs">
             {formatTimestamp(comment.createdAt)}
             {edited ? " (edited)" : ""}
