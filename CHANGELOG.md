@@ -1,5 +1,25 @@
 # @omnidotdev/arbor-app
 
+## 0.2.0
+
+### Minor Changes
+
+- [#107](https://github.com/omnidotdev/arbor-app/pull/107) [`55ca487`](https://github.com/omnidotdev/arbor-app/commit/55ca487dee7d1f3811d41b03463124c928d5ff8b) Thanks [@coopbri](https://github.com/coopbri)! - Repository settings now list the Omni products connected to a repository and what each may do. An administrator can turn a product's merging on or off, or remove it.
+
+### Patch Changes
+
+- [#104](https://github.com/omnidotdev/arbor-app/pull/104) [`7584517`](https://github.com/omnidotdev/arbor-app/commit/7584517a9445996f94003fa26e887421513d7bf0) Thanks [@coopbri](https://github.com/coopbri)! - Build the app on the same Node runtime it runs on, so every server dependency ships with it and pages that need one no longer fail in production.
+
+- [#100](https://github.com/omnidotdev/arbor-app/pull/100) [`e50ed43`](https://github.com/omnidotdev/arbor-app/commit/e50ed433f0233884a11fc2121d3289c106b538d3) Thanks [@coopbri](https://github.com/coopbri)! - Signing in to Arbor works again. After the last update, signing in could bring you back to the same page still signed out; Arbor now picks up your sign-in as before.
+
+- [#103](https://github.com/omnidotdev/arbor-app/pull/103) [`170eee3`](https://github.com/omnidotdev/arbor-app/commit/170eee3238e10a687a2531a63db48f46c5e27c88) Thanks [@coopbri](https://github.com/coopbri)! - Changing a repository's visibility in its settings now uses the API's dedicated visibility change, so a refused change, such as making a repository private past your plan's private repository limit, shows why it failed instead of silently doing nothing
+
+- [#106](https://github.com/omnidotdev/arbor-app/pull/106) [`bb5c200`](https://github.com/omnidotdev/arbor-app/commit/bb5c200713ee84699226f8637a9d2b5d13e598b2) Thanks [@coopbri](https://github.com/coopbri)! - The app now serves its own robots.txt and sitemap.xml, so search engines find its public pages at their current address. The structured data in each page's head is now escaped safely.
+
+- [#108](https://github.com/omnidotdev/arbor-app/pull/108) [`c20aef1`](https://github.com/omnidotdev/arbor-app/commit/c20aef1ad26c5a3e3466e1b151e195f4a4c3c605) Thanks [@coopbri](https://github.com/coopbri)! - Stay signed in when you sign in to another Omni app.
+
+- [#105](https://github.com/omnidotdev/arbor-app/pull/105) [`f5af331`](https://github.com/omnidotdev/arbor-app/commit/f5af3319ecc9954faec02c41244a201533886b01) Thanks [@coopbri](https://github.com/coopbri)! - Updates TanStack Start to fix a cross-site scripting issue.
+
 ## 0.1.1
 
 ### Patch Changes
