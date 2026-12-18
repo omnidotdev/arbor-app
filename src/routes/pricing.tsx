@@ -19,6 +19,7 @@ import type {
   Subscription,
 } from "@/lib/providers/billing";
 
+// catalog-snapshot: arbor name features (omni-api planConfigs.ts)
 export const FREE_PRICE: Price = {
   id: "free",
   active: true,
