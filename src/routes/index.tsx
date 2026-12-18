@@ -312,7 +312,7 @@ const FEATURES = [
     icon: Network,
     title: "Polyrepo graph",
     description:
-      "Every repository a node, every dependency an edge, redrawn on each push. Trace a change's blast radius before you ship it.",
+      "Every repository a node, every dependency an edge, redrawn on each push. See the org-wide graph with Pro, and trace a change's blast radius before you ship it with Team.",
   },
   {
     icon: GitBranch,
