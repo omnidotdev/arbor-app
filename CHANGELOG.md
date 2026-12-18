@@ -1,5 +1,15 @@
 # @omnidotdev/arbor-app
 
+## 0.2.1
+
+### Patch Changes
+
+- [#109](https://github.com/omnidotdev/arbor-app/pull/109) [`44298cf`](https://github.com/omnidotdev/arbor-app/commit/44298cfcb034b1a4f3b40becee7cda641c4344fd) Thanks [@coopbri](https://github.com/coopbri)! - Comments and reviews now show each person's Omni account name and photo instead of their handle.
+
+- [#112](https://github.com/omnidotdev/arbor-app/pull/112) [`47248fe`](https://github.com/omnidotdev/arbor-app/commit/47248fe82a8106946e4ab73c0f33e01f6550cce4) Thanks [@coopbri](https://github.com/coopbri)! - The home page now says the org-wide graph comes with Pro and blast-radius tracing with Team.
+
+- [#111](https://github.com/omnidotdev/arbor-app/pull/111) [`65a3c85`](https://github.com/omnidotdev/arbor-app/commit/65a3c85ea27cb5ba3cc6c8f8b86601b4b5118f9a) Thanks [@coopbri](https://github.com/coopbri)! - A workspace address typed with capital letters, like /@Acme, now opens the workspace at its lowercase address.
+
 ## 0.2.0
 
 ### Minor Changes
