@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { GraphTierUpgradePrompt, GraphView } from "@/components/graph";
 import { Button } from "@/components/ui/button";
-import { useRepositoryGraphQuery } from "@/generated/graphql";
+import repositoryGraphOptions from "@/lib/options/repositoryGraph.options";
 import { getGraphTierRequirement } from "@/lib/util/graphTier";
 import { pluralize } from "@/lib/util/pluralize";
 
@@ -17,14 +17,9 @@ function GraphPage() {
   const { session } = Route.useRouteContext();
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
 
-  const { data, isLoading, error, refetch, isRefetching } = useQuery({
-    queryKey: useRepositoryGraphQuery.getKey({
-      userId: session!.user.rowId!,
-    }),
-    queryFn: useRepositoryGraphQuery.fetcher({
-      userId: session!.user.rowId!,
-    }),
-  });
+  const { data, isLoading, error, refetch, isRefetching } = useQuery(
+    repositoryGraphOptions({ userId: session!.user.rowId! }),
+  );
 
   // The org-wide polyrepo graph is a paid capability. When the org is below the
   // required tier the API returns GRAPH_TIER_REQUIRED, so render a labeled upgrade

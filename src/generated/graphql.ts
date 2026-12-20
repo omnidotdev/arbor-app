@@ -15525,6 +15525,7 @@ export type BranchProtectionRulesQuery = { branchProtectionRules: { nodes: Array
 
 export type RepositoryGraphQueryVariables = Exact<{
   userId: string;
+  collaboratorRepositoryIds: Array<string> | string;
   organizationId?: string | null | undefined;
 }>;
 
@@ -15651,6 +15652,7 @@ export type MovedRepositoryQuery = { movedRepository: { ownerSlug: string, repoS
 
 export type RepositoriesQueryVariables = Exact<{
   userId: string;
+  collaboratorRepositoryIds: Array<string> | string;
   limit?: number | null | undefined;
 }>;
 
@@ -15671,6 +15673,14 @@ export type RepositoryBySlugQueryVariables = Exact<{
 
 
 export type RepositoryBySlugQuery = { repositories: { nodes: Array<{ rowId: string, name: string, slug: string, description: string | null, visibility: Visibility, defaultBranch: string, owner: { rowId: string, username: string } | null, organization: { rowId: string, idpOrganizationId: string, slug: string | null } | null, repositoryCollaborators: { nodes: Array<{ userId: string, permission: Permission }> } }> } | null };
+
+export type RepositoryCollaborationsQueryVariables = Exact<{
+  userId: string;
+  after?: string | null | undefined;
+}>;
+
+
+export type RepositoryCollaborationsQuery = { repositoryCollaborators: { nodes: Array<{ repositoryId: string }>, pageInfo: { hasNextPage: boolean, endCursor: string | null } } | null };
 
 export type RepositoryWithBranchesQueryVariables = Exact<{
   ownerSlug: string;
@@ -16776,10 +16786,10 @@ useSuspenseInfiniteBranchProtectionRulesQuery.getKey = (variables: BranchProtect
 useBranchProtectionRulesQuery.fetcher = (variables: BranchProtectionRulesQueryVariables, options?: RequestInit['headers']) => graphqlFetch<BranchProtectionRulesQuery, BranchProtectionRulesQueryVariables>(BranchProtectionRulesDocument, variables, options);
 
 export const RepositoryGraphDocument = new TypedDocumentString(`
-    query RepositoryGraph($userId: UUID!, $organizationId: UUID) {
+    query RepositoryGraph($userId: UUID!, $collaboratorRepositoryIds: [UUID!]!, $organizationId: UUID) {
   polyrepoGraphAccess
   repositories(
-    filter: {or: [{ownerId: {equalTo: $userId}}, {repositoryCollaborators: {some: {userId: {equalTo: $userId}}}}, {organizationId: {equalTo: $organizationId}}]}
+    filter: {or: [{ownerId: {equalTo: $userId}}, {rowId: {in: $collaboratorRepositoryIds}}, {organizationId: {equalTo: $organizationId}}]}
     orderBy: NAME_ASC
   ) {
     nodes {
@@ -18548,9 +18558,9 @@ useSuspenseInfiniteMovedRepositoryQuery.getKey = (variables: MovedRepositoryQuer
 useMovedRepositoryQuery.fetcher = (variables: MovedRepositoryQueryVariables, options?: RequestInit['headers']) => graphqlFetch<MovedRepositoryQuery, MovedRepositoryQueryVariables>(MovedRepositoryDocument, variables, options);
 
 export const RepositoriesDocument = new TypedDocumentString(`
-    query Repositories($userId: UUID!, $limit: Int) {
+    query Repositories($userId: UUID!, $collaboratorRepositoryIds: [UUID!]!, $limit: Int) {
   repositories(
-    filter: {or: [{ownerId: {equalTo: $userId}}, {repositoryCollaborators: {some: {userId: {equalTo: $userId}}}}]}
+    filter: {or: [{ownerId: {equalTo: $userId}}, {rowId: {in: $collaboratorRepositoryIds}}]}
     orderBy: UPDATED_AT_DESC
     first: $limit
   ) {
@@ -18868,6 +18878,101 @@ useSuspenseInfiniteRepositoryBySlugQuery.getKey = (variables: RepositoryBySlugQu
 
 
 useRepositoryBySlugQuery.fetcher = (variables: RepositoryBySlugQueryVariables, options?: RequestInit['headers']) => graphqlFetch<RepositoryBySlugQuery, RepositoryBySlugQueryVariables>(RepositoryBySlugDocument, variables, options);
+
+export const RepositoryCollaborationsDocument = new TypedDocumentString(`
+    query RepositoryCollaborations($userId: UUID!, $after: Cursor) {
+  repositoryCollaborators(condition: {userId: $userId}, first: 100, after: $after) {
+    nodes {
+      repositoryId
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+    `);
+
+export const useRepositoryCollaborationsQuery = <
+      TData = RepositoryCollaborationsQuery,
+      TError = unknown
+    >(
+      variables: RepositoryCollaborationsQueryVariables,
+      options?: Omit<UseQueryOptions<RepositoryCollaborationsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<RepositoryCollaborationsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<RepositoryCollaborationsQuery, TError, TData>(
+      {
+    queryKey: ['RepositoryCollaborations', variables],
+    queryFn: graphqlFetch<RepositoryCollaborationsQuery, RepositoryCollaborationsQueryVariables>(RepositoryCollaborationsDocument, variables),
+    ...options
+  }
+    )};
+
+useRepositoryCollaborationsQuery.getKey = (variables: RepositoryCollaborationsQueryVariables) => ['RepositoryCollaborations', variables];
+
+export const useSuspenseRepositoryCollaborationsQuery = <
+      TData = RepositoryCollaborationsQuery,
+      TError = unknown
+    >(
+      variables: RepositoryCollaborationsQueryVariables,
+      options?: Omit<UseSuspenseQueryOptions<RepositoryCollaborationsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseSuspenseQueryOptions<RepositoryCollaborationsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useSuspenseQuery<RepositoryCollaborationsQuery, TError, TData>(
+      {
+    queryKey: ['RepositoryCollaborations', variables],
+    queryFn: graphqlFetch<RepositoryCollaborationsQuery, RepositoryCollaborationsQueryVariables>(RepositoryCollaborationsDocument, variables),
+    ...options
+  }
+    )};
+
+useSuspenseRepositoryCollaborationsQuery.getKey = (variables: RepositoryCollaborationsQueryVariables) => ['RepositoryCollaborations', variables];
+
+export const useInfiniteRepositoryCollaborationsQuery = <
+      TData = InfiniteData<RepositoryCollaborationsQuery>,
+      TError = unknown
+    >(
+      variables: RepositoryCollaborationsQueryVariables,
+      options: Omit<UseInfiniteQueryOptions<RepositoryCollaborationsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseInfiniteQueryOptions<RepositoryCollaborationsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useInfiniteQuery<RepositoryCollaborationsQuery, TError, TData>(
+      (() => {
+    const { queryKey: optionsQueryKey, ...restOptions } = options;
+    return {
+      queryKey: optionsQueryKey ?? ['RepositoryCollaborations.infinite', variables],
+      queryFn: (metaData) => graphqlFetch<RepositoryCollaborationsQuery, RepositoryCollaborationsQueryVariables>(RepositoryCollaborationsDocument, {...variables, ...(metaData.pageParam ?? {})})(),
+      ...restOptions
+    }
+  })()
+    )};
+
+useInfiniteRepositoryCollaborationsQuery.getKey = (variables: RepositoryCollaborationsQueryVariables) => ['RepositoryCollaborations.infinite', variables];
+
+export const useSuspenseInfiniteRepositoryCollaborationsQuery = <
+      TData = InfiniteData<RepositoryCollaborationsQuery>,
+      TError = unknown
+    >(
+      variables: RepositoryCollaborationsQueryVariables,
+      options: Omit<UseSuspenseInfiniteQueryOptions<RepositoryCollaborationsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseSuspenseInfiniteQueryOptions<RepositoryCollaborationsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useSuspenseInfiniteQuery<RepositoryCollaborationsQuery, TError, TData>(
+      (() => {
+    const { queryKey: optionsQueryKey, ...restOptions } = options;
+    return {
+      queryKey: optionsQueryKey ?? ['RepositoryCollaborations.infinite', variables],
+      queryFn: (metaData) => graphqlFetch<RepositoryCollaborationsQuery, RepositoryCollaborationsQueryVariables>(RepositoryCollaborationsDocument, {...variables, ...(metaData.pageParam ?? {})})(),
+      ...restOptions
+    }
+  })()
+    )};
+
+useSuspenseInfiniteRepositoryCollaborationsQuery.getKey = (variables: RepositoryCollaborationsQueryVariables) => ['RepositoryCollaborations.infinite', variables];
+
+
+useRepositoryCollaborationsQuery.fetcher = (variables: RepositoryCollaborationsQueryVariables, options?: RequestInit['headers']) => graphqlFetch<RepositoryCollaborationsQuery, RepositoryCollaborationsQueryVariables>(RepositoryCollaborationsDocument, variables, options);
 
 export const RepositoryWithBranchesDocument = new TypedDocumentString(`
     query RepositoryWithBranches($ownerSlug: String!, $repoSlug: String!) {

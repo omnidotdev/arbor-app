@@ -1,9 +1,13 @@
-query Repositories($userId: UUID!, $limit: Int) {
+query Repositories(
+  $userId: UUID!
+  $collaboratorRepositoryIds: [UUID!]!
+  $limit: Int
+) {
   repositories(
     filter: {
       or: [
         { ownerId: { equalTo: $userId } }
-        { repositoryCollaborators: { some: { userId: { equalTo: $userId } } } }
+        { rowId: { in: $collaboratorRepositoryIds } }
       ]
     }
     orderBy: UPDATED_AT_DESC

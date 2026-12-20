@@ -15525,6 +15525,7 @@ export type BranchProtectionRulesQuery = { branchProtectionRules: { nodes: Array
 
 export type RepositoryGraphQueryVariables = Exact<{
   userId: string;
+  collaboratorRepositoryIds: Array<string> | string;
   organizationId?: string | null | undefined;
 }>;
 
@@ -15651,6 +15652,7 @@ export type MovedRepositoryQuery = { movedRepository: { ownerSlug: string, repoS
 
 export type RepositoriesQueryVariables = Exact<{
   userId: string;
+  collaboratorRepositoryIds: Array<string> | string;
   limit?: number | null | undefined;
 }>;
 
@@ -15671,6 +15673,14 @@ export type RepositoryBySlugQueryVariables = Exact<{
 
 
 export type RepositoryBySlugQuery = { repositories: { nodes: Array<{ rowId: string, name: string, slug: string, description: string | null, visibility: Visibility, defaultBranch: string, owner: { rowId: string, username: string } | null, organization: { rowId: string, idpOrganizationId: string, slug: string | null } | null, repositoryCollaborators: { nodes: Array<{ userId: string, permission: Permission }> } }> } | null };
+
+export type RepositoryCollaborationsQueryVariables = Exact<{
+  userId: string;
+  after?: string | null | undefined;
+}>;
+
+
+export type RepositoryCollaborationsQuery = { repositoryCollaborators: { nodes: Array<{ repositoryId: string }>, pageInfo: { hasNextPage: boolean, endCursor: string | null } } | null };
 
 export type RepositoryWithBranchesQueryVariables = Exact<{
   ownerSlug: string;
@@ -16118,10 +16128,10 @@ export const BranchProtectionRulesDocument = gql`
 }
     `;
 export const RepositoryGraphDocument = gql`
-    query RepositoryGraph($userId: UUID!, $organizationId: UUID) {
+    query RepositoryGraph($userId: UUID!, $collaboratorRepositoryIds: [UUID!]!, $organizationId: UUID) {
   polyrepoGraphAccess
   repositories(
-    filter: {or: [{ownerId: {equalTo: $userId}}, {repositoryCollaborators: {some: {userId: {equalTo: $userId}}}}, {organizationId: {equalTo: $organizationId}}]}
+    filter: {or: [{ownerId: {equalTo: $userId}}, {rowId: {in: $collaboratorRepositoryIds}}, {organizationId: {equalTo: $organizationId}}]}
     orderBy: NAME_ASC
   ) {
     nodes {
@@ -16641,9 +16651,9 @@ export const MovedRepositoryDocument = gql`
 }
     `;
 export const RepositoriesDocument = gql`
-    query Repositories($userId: UUID!, $limit: Int) {
+    query Repositories($userId: UUID!, $collaboratorRepositoryIds: [UUID!]!, $limit: Int) {
   repositories(
-    filter: {or: [{ownerId: {equalTo: $userId}}, {repositoryCollaborators: {some: {userId: {equalTo: $userId}}}}]}
+    filter: {or: [{ownerId: {equalTo: $userId}}, {rowId: {in: $collaboratorRepositoryIds}}]}
     orderBy: UPDATED_AT_DESC
     first: $limit
   ) {
@@ -16712,6 +16722,19 @@ export const RepositoryBySlugDocument = gql`
           permission
         }
       }
+    }
+  }
+}
+    `;
+export const RepositoryCollaborationsDocument = gql`
+    query RepositoryCollaborations($userId: UUID!, $after: Cursor) {
+  repositoryCollaborators(condition: {userId: $userId}, first: 100, after: $after) {
+    nodes {
+      repositoryId
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
     }
   }
 }
@@ -17105,6 +17128,9 @@ export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = 
     },
     RepositoryBySlug(variables: RepositoryBySlugQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<RepositoryBySlugQuery> {
       return withWrapper((wrappedRequestHeaders) => client.request<RepositoryBySlugQuery>({ document: RepositoryBySlugDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'RepositoryBySlug', 'query', variables);
+    },
+    RepositoryCollaborations(variables: RepositoryCollaborationsQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<RepositoryCollaborationsQuery> {
+      return withWrapper((wrappedRequestHeaders) => client.request<RepositoryCollaborationsQuery>({ document: RepositoryCollaborationsDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'RepositoryCollaborations', 'query', variables);
     },
     RepositoryWithBranches(variables: RepositoryWithBranchesQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<RepositoryWithBranchesQuery> {
       return withWrapper((wrappedRequestHeaders) => client.request<RepositoryWithBranchesQuery>({ document: RepositoryWithBranchesDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'RepositoryWithBranches', 'query', variables);
