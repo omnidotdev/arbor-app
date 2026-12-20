@@ -10,9 +10,9 @@ import {
   PersonalAccessTokenPermission,
   useCreatePersonalAccessTokenMutation,
   useDeletePersonalAccessTokenMutation,
-  useRepositoriesQuery,
 } from "@/generated/graphql";
 import personalAccessTokensOptions from "@/lib/options/personalAccessTokens.options";
+import repositoriesOptions from "@/lib/options/repositories.options";
 
 import type { PersonalAccessTokenRepositoryScopeInput } from "@/generated/graphql";
 
@@ -89,16 +89,12 @@ function TokensPage() {
     });
 
   // Repositories the user can confine a token to
-  const repositoriesQuery = useQuery({
-    queryKey: useRepositoriesQuery.getKey({
+  const repositoriesQuery = useQuery(
+    repositoriesOptions({
       userId: session!.user.rowId!,
       limit: REPOSITORY_PICKER_LIMIT,
     }),
-    queryFn: useRepositoriesQuery.fetcher({
-      userId: session!.user.rowId!,
-      limit: REPOSITORY_PICKER_LIMIT,
-    }),
-  });
+  );
   const selectableRepositories =
     repositoriesQuery.data?.repositories?.nodes ?? [];
 

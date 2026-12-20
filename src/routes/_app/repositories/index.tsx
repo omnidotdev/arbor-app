@@ -28,9 +28,9 @@ import {
   useDeleteRepositoryMutation,
   useObserverQuery,
   useOrganizationsQuery,
-  useRepositoriesQuery,
 } from "@/generated/graphql";
 import { graphqlFetch } from "@/lib/graphql/graphqlFetch";
+import repositoriesOptions from "@/lib/options/repositories.options";
 
 const searchSchema = z.object({
   owner: z.string().optional(),
@@ -66,10 +66,9 @@ function RepositoriesPage() {
   });
   const userId = observerData?.observer?.rowId ?? "";
 
-  const { data } = useSuspenseQuery({
-    queryKey: useRepositoriesQuery.getKey({ userId, limit: 100 }),
-    queryFn: useRepositoriesQuery.fetcher({ userId, limit: 100 }),
-  });
+  const { data } = useSuspenseQuery(
+    repositoriesOptions({ userId, limit: 100 }),
+  );
 
   const { data: orgsData } = useSuspenseQuery({
     queryKey: useOrganizationsQuery.getKey({ limit: 50 }),
@@ -137,10 +136,7 @@ function RepositoriesPage() {
       )(),
     onSuccess: (result) => {
       queryClient.invalidateQueries({
-        queryKey: useRepositoriesQuery.getKey({
-          userId: userId,
-          limit: 100,
-        }),
+        queryKey: repositoriesOptions({ userId, limit: 100 }).queryKey,
       });
       setIsCreateDialogOpen(false);
 
@@ -163,10 +159,7 @@ function RepositoriesPage() {
       })(),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: useRepositoriesQuery.getKey({
-          userId: userId,
-          limit: 100,
-        }),
+        queryKey: repositoriesOptions({ userId, limit: 100 }).queryKey,
       });
       setDeleteTarget(null);
     },

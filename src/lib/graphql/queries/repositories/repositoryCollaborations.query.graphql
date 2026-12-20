@@ -1,0 +1,19 @@
+# The repositories a user collaborates on, by id. Repositories and
+# RepositoryGraph take these ids rather than filtering through the
+# collaborators relation, which the API no longer offers: a relation filter
+# skips its read scope
+query RepositoryCollaborations($userId: UUID!, $after: Cursor) {
+  repositoryCollaborators(
+    condition: { userId: $userId }
+    first: 100
+    after: $after
+  ) {
+    nodes {
+      repositoryId
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}

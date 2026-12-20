@@ -24,10 +24,10 @@ import {
   useAddProjectRepositoryMutation,
   useOrganizationsQuery,
   useRemoveProjectRepositoryMutation,
-  useRepositoriesQuery,
 } from "@/generated/graphql";
 import { BASE_URL } from "@/lib/config/env.config";
 import projectBySlugOptions from "@/lib/options/projectBySlug.options";
+import repositoriesOptions from "@/lib/options/repositories.options";
 import createMetaTags from "@/lib/util/createMetaTags";
 import { pluralize } from "@/lib/util/pluralize";
 
@@ -85,8 +85,7 @@ function ProjectDetailPage() {
   // The caller's repositories, offered in the add-repository picker. The API
   // enforces write access on attach, so this is a convenience filter only
   const { data: reposData } = useQuery({
-    queryKey: useRepositoriesQuery.getKey({ userId: userId ?? "", limit: 100 }),
-    queryFn: useRepositoriesQuery.fetcher({ userId: userId ?? "", limit: 100 }),
+    ...repositoriesOptions({ userId: userId ?? "", limit: 100 }),
     enabled: Boolean(userId),
   });
 
