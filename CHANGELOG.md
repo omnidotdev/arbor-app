@@ -1,5 +1,23 @@
 # @omnidotdev/arbor-app
 
+## 0.2.1
+
+### Patch Changes
+
+- [#115](https://github.com/omnidotdev/arbor-app/pull/115) [`0ab0466`](https://github.com/omnidotdev/arbor-app/commit/0ab04663ce7a786a74b57321340b22780650edb9) Thanks [@coopbri](https://github.com/coopbri)! - Self-hosted installs no longer trust a client-sent `cf-connecting-ip` header for sign-in rate limits and session IPs. Set `TRUSTED_PROXY_HEADERS=cf-connecting-ip` when the app runs behind Cloudflare.
+
+- [#114](https://github.com/omnidotdev/arbor-app/pull/114) [`112fd3e`](https://github.com/omnidotdev/arbor-app/commit/112fd3e90eb1773559fa20d351e2e36a7bb98e2b) Thanks [@coopbri](https://github.com/coopbri)! - Repositories you collaborate on keep showing in your repository list, token picker and graph.
+
+- [#109](https://github.com/omnidotdev/arbor-app/pull/109) [`44298cf`](https://github.com/omnidotdev/arbor-app/commit/44298cfcb034b1a4f3b40becee7cda641c4344fd) Thanks [@coopbri](https://github.com/coopbri)! - Comments and reviews now show each person's Omni account name and photo instead of their handle.
+
+- [#112](https://github.com/omnidotdev/arbor-app/pull/112) [`47248fe`](https://github.com/omnidotdev/arbor-app/commit/47248fe82a8106946e4ab73c0f33e01f6550cce4) Thanks [@coopbri](https://github.com/coopbri)! - The home page now says the org-wide graph comes with Pro and blast-radius tracing with Team.
+
+- [#111](https://github.com/omnidotdev/arbor-app/pull/111) [`65a3c85`](https://github.com/omnidotdev/arbor-app/commit/65a3c85ea27cb5ba3cc6c8f8b86601b4b5118f9a) Thanks [@coopbri](https://github.com/coopbri)! - A workspace address typed with capital letters, like /@Acme, now opens the workspace at its lowercase address.
+
+- [#77](https://github.com/omnidotdev/arbor-app/pull/77) [`9cc826e`](https://github.com/omnidotdev/arbor-app/commit/9cc826ecfdcecaa7c9dbbe2e7c1aeb11b9917e70) Thanks [@coopbri](https://github.com/coopbri)! - Buttons, inputs, and cards now use the shared Omni components, so they match the rest of Omni.
+
+  Press `?` anywhere, or pick "Keyboard shortcuts" in the command palette, to see every keyboard shortcut.
+
 ## 0.2.0
 
 ### Minor Changes
