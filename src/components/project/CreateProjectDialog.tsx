@@ -1,8 +1,8 @@
+import { Button } from "@omnidotdev/thornberry/button";
+import { Input } from "@omnidotdev/thornberry/input";
 import { Boxes, Globe, Lock, X } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import OwnerSelect, {
   PERSONAL_OWNER,
 } from "@/components/workspace/OwnerSelect";

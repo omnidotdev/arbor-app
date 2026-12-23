@@ -1,9 +1,9 @@
 import { startSignInOnce } from "@omnidotdev/providers/react";
+import { Button } from "@omnidotdev/thornberry/button";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import authClient from "@/lib/auth/authClient";
 import { safeReturnPath } from "@/lib/auth/returnTo";
 

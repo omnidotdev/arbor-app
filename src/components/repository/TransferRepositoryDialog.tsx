@@ -1,9 +1,8 @@
+import { Button } from "@omnidotdev/thornberry/button";
 import { WorkspaceSelect } from "@omnidotdev/thornberry/workspace-select";
 import { toWorkspaceOption } from "@omnidotdev/thornberry/workspace-switcher";
 import { ArrowRightLeft, X } from "lucide-react";
 import { useState } from "react";
-
-import { Button } from "@/components/ui/button";
 
 /** A workspace the repository can move into */
 export interface TransferTarget {
