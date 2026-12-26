@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM oven/bun:1.4.4-alpine AS bun
+FROM oven/bun:1.5.0-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 AS bun
 
 # Build on the same Node image the app runs on, with Bun only installing
 # packages. Nitro traces the server's dependencies into .output using the
