@@ -18,7 +18,6 @@ import {
   Star,
 } from "lucide-react";
 
-import { ApplicantCount } from "@/components/beta/ApplicantCount";
 import signIn from "@/lib/auth/signIn";
 import { BASE_URL } from "@/lib/config/env.config";
 
@@ -402,11 +401,6 @@ function Home() {
                 </button>
               )}
             </div>
-            {!isAuthenticated && (
-              <div className="mt-6">
-                <ApplicantCount />
-              </div>
-            )}
           </div>
 
           <BrowserFrame url="arbor.omni.dev/@omni/graph">
