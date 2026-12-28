@@ -4,7 +4,6 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeftIcon } from "lucide-react";
 import { useState } from "react";
 
-import { ApplicantCount } from "@/components/beta/ApplicantCount";
 import {
   useMyTesterApplicationQuery,
   useSubmitTesterApplicationMutation,
@@ -60,8 +59,6 @@ function ApplyPage() {
         >
           Sign In
         </Button>
-
-        <ApplicantCount className="mt-6" />
       </div>
     );
   }
@@ -151,10 +148,6 @@ function ApplyInner() {
         <span className="font-medium text-foreground">{displayName}</span>
         {email ? ` (${email})` : null}.
       </p>
-
-      {application?.status !== "approved" && (
-        <ApplicantCount className="mt-3" />
-      )}
 
       {application?.status === "approved" ? (
         canAccessArbor ? (
